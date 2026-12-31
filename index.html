@@ -1,0 +1,462 @@
+Siap, Cikgu! Web App URL baharu tu dah saya catat:
+
+`[https://script.google.com/macros/s/AKfycbyU-Se2auuYTzQ5FZwRBHhvjiVVzTP_5gRtJVB7MVyhajJsNpWPqXs7q7AmHLAynLCb8A/exec](https://script.google.com/macros/s/AKfycbyU-Se2auuYTzQ5FZwRBHhvjiVVzTP_5gRtJVB7MVyhajJsNpWPqXs7q7AmHLAynLCb8A/exec)`
+
+Supaya portal *glassmorphism* **PDP Individu — Cikgu Aziman** terus auto-isi URL ni (tanpa perlu taip manual setiap kali buka peranti baru), saya dah selitkan terus sebagai nilai lalai dalam `localStorage`.
+
+### Langkah Pantas untuk *Go-Live*
+
+1. Buka **Apps Script** bagi *sheet* yang terikat dengan URL di atas, pastikan `KUNCI` sepadan dengan kunci yang Cikgu guna di tab **Tetapan** (contohnya `aziman2027`), dan pastikan *deployment* terkini sudah dipilih (**Execute as: Me**, **Who has access: Anyone**).
+2. *Push* `index.html` (bersama `cikgu.png` jika ada) ke repositori GitHub dan *deploy* di **Cloudflare Pages**.
+3. Uji satu **Kehadiran** (contohnya **3 Proaktif** atau **1 Inspirasi** dengan sebab idMe) dan satu **PBD** untuk sahkan tab `Kehadiran` / `PBD` terbentuk dan menerima baris baharu dalam Google Sheet.
+
+### `index.html` (Dengan Web App URL Baharu Terpasang)
+
+```html
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PDP Individu — Cikgu Aziman | SK Taman Kota Kulai</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+  :root{
+    --blue:#007AFF;
+    --blue-soft:#E8F2FF;
+    --ink:#1D1D1F;
+    --muted:#6E6E73;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 8% 4%, #CFE5FF 0%, transparent 42%),
+      radial-gradient(circle at 92% 12%, #DCEEFF 0%, transparent 38%),
+      radial-gradient(circle at 75% 88%, #E6F4FF 0%, transparent 45%),
+      #F6F9FC;
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+  }
+  .glass{
+    background:rgba(255,255,255,0.68);
+    backdrop-filter:blur(26px) saturate(190%);
+    -webkit-backdrop-filter:blur(26px) saturate(190%);
+    border:1px solid rgba(255,255,255,0.9);
+    border-radius:26px;
+    box-shadow:0 12px 36px rgba(0,82,163,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
+  }
+  .glass-soft{
+    background:rgba(255,255,255,0.55);
+    backdrop-filter:blur(18px) saturate(160%);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.8);
+    border-radius:20px;
+  }
+  .doc-card{
+    background:rgba(255,255,255,0.78);
+    border:1px solid rgba(0,122,255,0.10);
+    border-radius:20px;
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .doc-card:hover{background:#fff;box-shadow:0 8px 24px rgba(0,122,255,0.08);transform:translateY(-1px)}
+  .btn-open{
+    background:var(--blue);
+    color:#fff;
+    border-radius:999px;
+    padding:7px 16px;
+    font-size:13px;
+    font-weight:600;
+    white-space:nowrap;
+    box-shadow:0 4px 12px rgba(0,122,255,0.22);
+  }
+  .btn-sec{
+    background:var(--blue-soft);
+    color:var(--blue);
+    border-radius:999px;
+    padding:8px 16px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .btn-pri{
+    background:var(--blue);
+    color:#fff;
+    border-radius:999px;
+    padding:9px 18px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,122,255,0.25);
+  }
+  .tab-pill{
+    padding:9px 16px;
+    border-radius:999px;
+    font-size:13.5px;
+    font-weight:600;
+    white-space:nowrap;
+    color:var(--muted);
+    transition:all .18s ease;
+    cursor:pointer;
+  }
+  .tab-pill.active{
+    background:#fff;
+    color:var(--blue);
+    box-shadow:0 4px 14px rgba(0,82,163,0.10);
+  }
+  input,select,textarea{
+    background:rgba(255,255,255,0.88);
+    border:1px solid rgba(0,122,255,0.16);
+    border-radius:14px;
+    padding:10px 12px;
+    width:100%;
+    font-size:14px;
+    outline:none;
+  }
+  input:focus,select:focus,textarea:focus{
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(0,122,255,0.15);
+  }
+  label{font-size:12.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
+  .no-scrollbar::-webkit-scrollbar{display:none}
+  .no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+  #print{display:none}
+  @media print{
+    @page{size:A4 landscape;margin:8mm}
+    body{background:#fff;color:#000}
+    #app{display:none}
+    #print{display:block}
+    .pg{break-after:page}.pg:last-child{break-after:auto}
+    table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8pt}
+    th,td{border:1px solid #000;padding:0 3px;height:5.4mm;text-align:center;overflow:hidden}
+    td.n{text-align:left;white-space:nowrap;font-size:7pt}
+    tr{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div id="app" class="max-w-3xl mx-auto px-3 pt-4 pb-16 space-y-4">
+
+  <!-- HERO HEADER: Gambar Cut-Out + Logo Sekolah -->
+  <header class="glass p-5 sm:p-6 flex items-center justify-between gap-4 overflow-hidden relative">
+    <div class="space-y-1.5 z-10 min-w-0">
+      <div class="flex items-center gap-2.5">
+        <img id="logo" alt="Logo SKTKK" class="w-9 h-9 object-contain rounded-xl bg-white/80 p-1 shadow-sm">
+        <span id="mono" class="hidden text-xs font-bold px-2 py-1 rounded-lg bg-blue-50 text-blue-600">SKTKK</span>
+        <span class="text-xs font-semibold text-blue-600 tracking-wide uppercase">Sesi Petang 2027</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight leading-tight">PDP Individu<br class="sm:hidden"> Cikgu Aziman</h1>
+      <p class="text-xs sm:text-sm text-gray-500">Guru Bahasa Melayu &amp; Matematik • SK Taman Kota Kulai</p>
+    </div>
+
+    <!-- Slot gambar cut-out (letak fail cikgu.png dalam repo GitHub) -->
+    <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 flex items-end justify-center relative">
+      <div class="absolute inset-x-1 bottom-0 h-20 rounded-full bg-gradient-to-t from-blue-200/70 to-blue-50/30"></div>
+      <img id="avatar" src="./cikgu.png" alt="Cikgu Aziman"
+           class="relative w-full h-full object-contain object-bottom drop-shadow-md"
+           onerror="this.classList.add('hidden');document.getElementById('avatarFallback').classList.remove('hidden')">
+      <div id="avatarFallback" class="hidden relative w-20 h-20 rounded-full bg-white/80 border border-white flex items-center justify-center text-blue-600 font-bold text-xl shadow-sm">AZ</div>
+    </div>
+  </header>
+
+  <!-- TAB NAVIGASI -->
+  <nav id="nav" class="glass-soft p-1.5 flex gap-1 overflow-x-auto no-scrollbar sticky top-2 z-20 shadow-sm"></nav>
+
+  <!-- TAB 0: DOKUMEN & PROFIL -->
+  <section id="v0" class="space-y-4">
+    <div class="glass p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold">DSKP &amp; Dokumen Kurikulum</h2>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-600">3 Fail</span>
+      </div>
+      <div id="dskpList" class="space-y-2.5"></div>
+    </div>
+
+    <div class="glass p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold">Rancangan Pengajaran Tahunan (RPT)</h2>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-600">3 Fail</span>
+      </div>
+      <div id="rptList" class="space-y-2.5"></div>
+    </div>
+
+    <div class="glass p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs text-gray-500">Tukar gambar <b>cut-out</b> / <b>logo sekolah</b> (disimpan dalam telefon/pelayar ini)</div>
+      <div class="flex flex-wrap gap-2">
+        <label class="btn-sec !mb-0 !text-blue-600 cursor-pointer">
+          Muat naik Foto<input type="file" id="avatarFile" accept="image/*" class="hidden">
+        </label>
+        <label class="btn-sec !mb-0 !text-blue-600 cursor-pointer">
+          Muat naik Logo<input type="file" id="logoFile" accept="image/*" class="hidden">
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 1: RPH GENERATOR -->
+  <section id="v1" class="glass p-5 space-y-3.5 hidden">
+    <h2 class="text-lg font-bold">RPH Bahasa Melayu Tahun 3</h2>
+    <div class="grid sm:grid-cols-3 gap-3">
+      <div><label>Minggu</label><select id="r_minggu"></select></div>
+      <div><label>Tarikh</label><input type="date" id="r_tarikh"></div>
+      <div><label>Gabung Jalin</label>
+        <select id="r_gj">
+          <option>Tiada</option><option>PKJR</option><option>Pendidikan Sivik</option><option>PKJR dan Pendidikan Sivik</option>
+        </select>
+      </div>
+    </div>
+    <div id="rph" class="space-y-3"></div>
+    <div class="flex flex-wrap gap-2 pt-1">
+      <button class="btn-pri" type="button" onclick="copyRPH()">Salin Teks RPH</button>
+      <button class="btn-sec" type="button" onclick="saveRPH()">Simpan</button>
+      <button class="btn-sec" type="button" onclick="sendRPH()">Hantar ke Sheet</button>
+    </div>
+  </section>
+
+  <!-- TAB 2: KEHADIRAN WHATSAPP -->
+  <section id="v2" class="space-y-4 hidden">
+    <div class="tabs flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+
+    <div class="glass p-5 space-y-2.5">
+      <label>Format WhatsApp (Siap Salin)</label>
+      <textarea id="wa" rows="6" readonly class="font-mono text-xs sm:text-sm"></textarea>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn-pri" type="button" onclick="copy($('wa').value)">Salin untuk WhatsApp</button>
+        <button class="btn-sec" type="button" onclick="resetAttDay()">Set Semua Hadir</button>
+      </div>
+    </div>
+
+    <div class="glass p-5 space-y-3">
+      <div><label>Tarikh Kehadiran</label><input type="date" id="a_date"></div>
+      <div id="alist" class="divide-y divide-blue-100/70"></div>
+      <button class="btn-pri w-full sm:w-auto" type="button" onclick="sendAtt()">Hantar Kehadiran ke Sheet</button>
+    </div>
+
+    <details class="glass p-4">
+      <summary class="font-semibold text-sm text-blue-700 cursor-pointer">Import / Kemas Kini Senarai Murid</summary>
+      <div class="space-y-2.5 mt-3">
+        <textarea id="bulk" rows="5" placeholder="Tampal satu nama setiap baris"></textarea>
+        <input type="file" id="file" accept=".txt,.csv">
+        <button class="btn-pri" type="button" onclick="importNames()">Ganti Senarai Kelas Ini</button>
+      </div>
+    </details>
+  </section>
+
+  <!-- TAB 3: PBD & PRINT -->
+  <section id="v3" class="glass p-5 space-y-3.5 hidden">
+    <div class="tabs flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div><label>Tarikh Penilaian</label><input type="date" id="p_date"></div>
+      <div><label>Kod SP</label><input id="p_sp" placeholder="Contoh: 1.1.1"></div>
+    </div>
+    <div id="plist" class="divide-y divide-blue-100/70"></div>
+    <div class="flex flex-wrap gap-2 pt-1">
+      <button class="btn-pri" type="button" onclick="sendPBD()">Hantar PBD ke Sheet</button>
+      <button class="btn-sec" type="button" onclick="printPBD()">Cetak A4 Melintang</button>
+    </div>
+    <p class="text-xs text-gray-500">TP disimpan automatik. Cetakan A4 melintang memuatkan 10 SP per halaman.</p>
+    <div id="cols" class="flex flex-wrap gap-1.5 pt-1"></div>
+  </section>
+
+  <!-- TAB 4: TETAPAN -->
+  <section id="v4" class="glass p-5 space-y-3 hidden">
+    <h2 class="text-lg font-bold">Tetapan Google Apps Script</h2>
+    <div><label>Web App URL</label><input id="url" type="url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+    <div><label>Kunci Rahsia</label><input id="key" type="password" placeholder="aziman2027"></div>
+    <div class="flex flex-wrap gap-2">
+      <button class="btn-sec" type="button" onclick="resetURL()">Reset ke URL Lalai</button>
+    </div>
+    <p class="text-xs text-gray-500">URL dan kunci disimpan dalam pelayar peranti ini sahaja.</p>
+  </section>
+
+</div>
+<div id="print"></div>
+<div id="toast" role="status" class="hidden fixed bottom-5 inset-x-4 mx-auto max-w-sm bg-gray-900/90 text-white text-sm rounded-2xl px-4 py-3 text-center shadow-xl z-30 backdrop-blur"></div>
+
+<script>
+const DEFAULT_GAS_URL='https://script.google.com/macros/s/AKfycbyU-Se2auuYTzQ5FZwRBHhvjiVVzTP_5gRtJVB7MVyhajJsNpWPqXs7q7AmHLAynLCb8A/exec';
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('az27_'+k));return v===null||v===undefined?d:v}catch{return d}};
+const set=(k,v)=>{try{localStorage.setItem('az27_'+k,JSON.stringify(v))}catch{toast('Gagal simpan dalam pelayar')}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.add('hidden'),3200)}
+async function copy(s){try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast('Teks berjaya disalin')}
+const today=new Date().toLocaleDateString('en-CA');
+const dmy=d=>d?d.split('-').reverse().join('/'):'';
+
+const CL=['1 Inspirasi','1 Kreatif','3 Proaktif'];
+const P3=[
+  'MUHAMMAD AMSYAR HAIKAL BIN MOHD HAFIZ','MUHAMMAD HAFIY BIN ROSLAN','NUR NADHIRA SYAMIMI BINTI SAIFUL ISLAM',
+  'MUHAMMAD AMMAR UWAIS BIN MOHAMMAD HASNIZAM','AMMAR FAIZ BIN MOHD SAIFUL FAIZAL','IZZLEA HANANI BINTI MOHAMAD HAFIS',
+  'MUHAMAD DAZRIN ARIFFIN BIN ABDUL JALIL','NUR ALYSA BINTI EDDY HELMYSYAM','MUHAMMAD ARIF SUFYAN BIN AZIZI',
+  'NUR EISHAL INSYIRAH BINTI IBRAHIM','MUHAMMAD RAEFAL RAEEF BIN RAEZIL RAMZI','MYAQAISARA EHWAN BINTI EHWANUDIN',
+  'MOHAMAD NAZRAN AZAD BIN MOHD NAZIR','MUHAMMAD AARIQ BIN MUHAMMAD FIKRI','AHMAD KHALIF ADHAM BIN AZRUL HAMIMEE',
+  'SHIVANESH A/L ESWARAN','WAN MUHAMMAD AFI SAIFULLAH BIN ABDULLAH','ADIB NAUFAL BIN MOHD ADDLI',
+  'ALI AIDAAN BIN MUHAMMAD RAFIQ','NUR AYRA SOFIA BINTI AL-IKHWAN','RAJA AQIL AL LATIF BIN RAJA SUKRI',
+  'NIK NUR RANIA ZARA BINTI MOHAMAD HASRUL FAHMI','MENISHA A/P ARUNAAGIRI','MUHAMMAD NAWFAL BIN MOHD SAIFFUL',
+  'FARAH NORASYIKIN BINTI MOHD SAIHAN','QASEH NUR DARLISHA BINTI MUSTAFA','MUHAMMAD FAHMI BIN NOR AZMI',
+  'MUHAMMAD HUD MALIQ BIN MUHAMMAD RIDZUAN'
+];
+let names=get('names',{'1 Inspirasi':[],'1 Kreatif':[],'3 Proaktif':P3});
+if(!Array.isArray(names['3 Proaktif'])||!names['3 Proaktif'].length){names['3 Proaktif']=P3;set('names',names)}
+let att=get('att',{}),pbd=get('pbd',{}),cls=CL[2];
+const REASONS=['Sakit/MC','Urusan Keluarga','Kokurikulum/Sukan','Ponteng','Bencana/Cuaca','Kuarantin','Urusan Rasmi','Lain-lain'];
+
+// Navigasi
+const MOD=['Dokumen','RPH','Kehadiran','PBD','Tetapan'];
+function go(i){
+  MOD.forEach((m,j)=>$('v'+j).classList.toggle('hidden',i!==j));
+  $('nav').innerHTML=MOD.map((m,j)=>`<button type="button" class="tab-pill ${i===j?'active':''}" onclick="go(${j})">${m}</button>`).join('');
+}
+function tabs(){
+  document.querySelectorAll('.tabs').forEach(e=>{
+    e.innerHTML=CL.map((c,i)=>`<button type="button" class="tab-pill ${c===cls?'active':'bg-white/50'}" onclick="cls=CL[${i}];render()">${c}</button>`).join('');
+  });
+}
+
+// Senarai Dokumen dengan butang Buka
+const DSKP=[
+  ['DSKP Bahasa Melayu Tahun 3','KSSR Semakan • 3 Proaktif','1IptHNFYQvgxEJ3Lw0MRn421SeI0zgBva'],
+  ['DK Matematik Tahun 1','1 Inspirasi & 1 Kreatif','157ovE5jlHpdS0TcZZ5MMRNYpQ6QHuvYF'],
+  ['DSKP Matematik Tahun 3','Rujukan Tambahan','1BHbqJ_FAQil8YOQu8YV4pHtZGK82vThd']
+];
+const RPT=[
+  ['RPT Bahasa Melayu Tahun 3','Sesi 2027','1uCvdMwnGJNbS5gnFv92alvv4YvhR5utq'],
+  ['RPT Matematik Tahun 1','Sesi 2027','1UL5GTuqpHoTQPJBYy4cgQjHf6WjtKmgc'],
+  ['RPT Matematik Tahun 3','Sesi 2027','1HYk8d1es4xmC5b8hLTUHUtwJ8UnUDIs8']
+];
+const renderDocs=(el,arr)=>{
+  $(el).innerHTML=arr.map(([t,sub,id])=>`
+    <div class="doc-card">
+      <div class="min-w-0">
+        <p class="font-semibold text-sm truncate">${t}</p>
+        <p class="text-xs text-gray-500">${sub}</p>
+      </div>
+      <a class="btn-open" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${id}/view?usp=sharing">Buka</a>
+    </div>`).join('');
+};
+renderDocs('dskpList',DSKP);
+renderDocs('rptList',RPT);
+
+// Logo & Avatar
+const logo=$('logo'),avatar=$('avatar');
+logo.onerror=()=>{logo.classList.add('hidden');$('mono').classList.remove('hidden')};
+logo.src=get('logo','https://drive.google.com/thumbnail?id=1WkwXO3hTForrB33JCAEBuoT9-acHW-7R&sz=w300');
+const savedAv=get('avatar',null);
+if(savedAv){avatar.src=savedAv;avatar.classList.remove('hidden');$('avatarFallback').classList.add('hidden')}
+$('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logo.src=r.result;logo.classList.remove('hidden');$('mono').classList.add('hidden');set('logo',r.result);toast('Logo dikemas kini')};r.readAsDataURL(f)};
+$('avatarFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{avatar.src=r.result;avatar.classList.remove('hidden');$('avatarFallback').classList.add('hidden');set('avatar',r.result);toast('Foto dikemas kini')};r.readAsDataURL(f)};
+
+// RPH
+const F=[
+  ['tema','Tema / Tajuk'],['sk','Standard Kandungan (SK)'],['sp','Standard Pembelajaran (SP)'],
+  ['obj','Objektif','Pada akhir PdP, murid dapat '],['kk','Kriteria Kejayaan','Murid berjaya apabila dapat '],
+  ['akt','Aktiviti','1. Set induksi:\n2. Aktiviti utama:\n3. Aktiviti berkumpulan:\n4. Penutup:'],
+  ['ref','Refleksi','__ / 28 murid mencapai objektif.\nTindakan susulan:']
+];
+$('r_minggu').innerHTML=Array.from({length:43},(_,i)=>`<option>M${String(i+1).padStart(2,'0')}</option>`).join('');
+$('rph').innerHTML=F.map(f=>`<div><label>${f[1]}</label><textarea id="r_${f[0]}" rows="${f[0]==='akt'?5:2}"></textarea></div>`).join('');
+function loadRPH(){const d=get('rph',{})[$('r_minggu').value]||{};F.forEach(f=>$('r_'+f[0]).value=d[f[0]]??f[2]??'');$('r_tarikh').value=d.tarikh||today;$('r_gj').value=d.gj||'Tiada'}
+const rphData=()=>Object.fromEntries(['minggu','tarikh','gj',...F.map(f=>f[0])].map(k=>[k,$('r_'+k).value]));
+function saveRPH(){const a=get('rph',{}),d=rphData();a[d.minggu]=d;set('rph',a);toast('RPH '+d.minggu+' disimpan')}
+function copyRPH(){const d=rphData();copy(`RPH BAHASA MELAYU TAHUN 3 (3 PROAKTIF)\nMinggu: ${d.minggu}\nTarikh: ${dmy(d.tarikh)}\nGabung jalin: ${d.gj}\n\n`+F.map(f=>f[1]+':\n'+d[f[0]]).join('\n\n'))}
+function sendRPH(){saveRPH();send('RPH',[Object.values(rphData())])}
+$('r_minggu').onchange=loadRPH;
+
+// Kehadiran
+const day=()=>((att[cls]??={})[$('a_date').value]??={});
+function renderAtt(){
+  const d=day(),ins=cls===CL[0],list=names[cls]||[];
+  $('alist').innerHTML=list.length?list.map((n,i)=>{
+    const x=d[n];
+    return `<div class="py-2.5 flex flex-wrap items-center gap-2">
+      <span class="flex-1 min-w-[11rem] text-sm font-medium">${i+1}. ${esc(n)}</span>
+      <button type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-white cursor-pointer ${x?'bg-rose-500':'bg-emerald-600'}" onclick="mark(${i})">${x?'Tidak Hadir':'Hadir'}</button>
+      ${x&&ins?`<select class="!w-full sm:!w-48 !py-1.5 !text-xs" onchange="reason(${i},'r',this.value)">${REASONS.map(r=>`<option ${x.r===r?'selected':''}>${r}</option>`).join('')}</select>${x.r==='Lain-lain'?`<input class="!py-1.5 !text-xs" placeholder="Catatan" value="${esc(x.n||'')}" onchange="reason(${i},'n',this.value)">`:''}`:''}
+    </div>`;
+  }).join(''):'<p class="text-sm text-gray-500 py-2">Belum ada nama. Buka bahagian import di bawah.</p>';
+  wa();
+}
+const why=x=>x.r+(x.n&&x.r==='Lain-lain'?': '+x.n:'');
+function wa(){
+  const d=day(),l=names[cls]||[],ab=l.filter(n=>d[n]);
+  $('wa').value=`${cls} (${l.length-ab.length}/${l.length})\nNama Tidak Hadir:\n`+(ab.map(n=>'- '+n+(cls===CL[0]?` (${why(d[n])})`:'')).join('\n')||'- Tiada');
+}
+function mark(i){const d=day(),n=names[cls][i];d[n]?delete d[n]:d[n]={r:REASONS[0]};set('att',att);renderAtt()}
+function reason(i,k,v){day()[names[cls][i]][k]=v;set('att',att);renderAtt()}
+function resetAttDay(){att[cls]&&(att[cls][$('a_date').value]={});set('att',att);renderAtt();toast('Semua ditanda Hadir')}
+function sendAtt(){const d=day();send('Kehadiran',(names[cls]||[]).map(n=>[$('a_date').value,cls,n,d[n]?'Tidak Hadir':'Hadir',d[n]&&cls===CL[0]?why(d[n]):'']))}
+
+// Import
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  let lines=(await f.text()).replace(/^\uFEFF/,'').split(/\r?\n/);
+  if(/\.csv$/i.test(f.name)){
+    const rows=lines.map(l=>l.split(/[,;\t]/).map(c=>c.replace(/"/g,'').trim()));
+    const h=rows[0].findIndex(c=>/^nama( murid| pelajar)?$/i.test(c));
+    lines=h>=0?rows.slice(1).map(r=>r[h]||''):rows.map(r=>r.filter(c=>/[a-z]{3}/i.test(c)).sort((a,b)=>b.length-a.length)[0]||'');
+  }
+  $('bulk').value=lines.filter(Boolean).join('\n');e.target.value='';toast('Semak nama, kemudian tekan Ganti');
+};
+function importNames(){
+  const l=[...new Set($('bulk').value.split('\n').map(s=>s.replace(/^\s*\d+[.)\t ]+/,'').trim().toUpperCase()).filter(s=>s&&!/^(BIL\b|NAMA( MURID| PELAJAR)?$)/.test(s)))];
+  if(!l.length)return toast('Tiada nama untuk diimport');
+  if(names[cls].length&&!confirm(`Ganti ${names[cls].length} nama dalam ${cls} dengan ${l.length} nama?`))return;
+  names[cls]=l;set('names',names);$('bulk').value='';render();
+}
+
+// PBD
+const key=()=>$('p_date').value+'|'+$('p_sp').value.trim();
+const max=()=>cls[0]==='1'?3:6;
+function renderPBD(){
+  const c=(pbd[cls]||{})[key()]||{},has=$('p_sp').value.trim(),list=names[cls]||[];
+  $('plist').innerHTML=has?list.map((n,i)=>`<div class="py-1.5 flex items-center gap-2"><span class="flex-1 text-sm">${i+1}. ${esc(n)}</span><select class="!w-24 !py-1.5" onchange="setTP(${i},this.value)"><option value="">-</option>${Array.from({length:max()},(_,j)=>`<option value="${j+1}" ${c[n]==j+1?'selected':''}>TP${j+1}</option>`).join('')}</select></div>`).join(''):'<p class="text-sm text-gray-500 py-2">Isi kod SP untuk mula menilai.</p>';
+  $('cols').innerHTML=Object.keys(pbd[cls]||{}).sort().map(k=>{const[d,s]=k.split('|');return `<button type="button" class="btn-sec !py-1 !px-3 !text-xs" data-k="${esc(k)}">${esc(s)} • ${dmy(d)}</button>`}).join('');
+  $('cols').onclick=e=>{const k=e.target.dataset.k;if(!k)return;[$('p_date').value,$('p_sp').value]=k.split('|');renderPBD()};
+}
+function setTP(i,v){const c=((pbd[cls]??={})[key()]??={}),n=names[cls][i];v?c[n]=+v:delete c[n];if(!Object.keys(c).length)delete pbd[cls][key()];set('pbd',pbd)}
+function sendPBD(){const c=(pbd[cls]||{})[key()];if(!c)return toast('Pilih TP dahulu');send('PBD',(names[cls]||[]).filter(n=>c[n]).map(n=>[$('p_date').value,cls,$('p_sp').value.trim(),n,'TP'+c[n]]))}
+function buildPrint(){
+  const data=pbd[cls]||{},keys=Object.keys(data).sort(),pages=Math.max(1,Math.ceil(keys.length/10)),list=names[cls]||[];
+  let h='';
+  for(let p=0;p<pages;p++){
+    const k=keys.slice(p*10,p*10+10);while(k.length<10)k.push('');
+    h+=`<div class="pg"><p><b>SK Taman Kota Kulai — Rekod PBD ${cls[0]==='1'?'Matematik Tahun 1':'Bahasa Melayu Tahun 3'} (${cls}), 2027</b><br>Guru: Cikgu Aziman • TP1–TP${max()} • Halaman ${p+1}/${pages}</p><table><colgroup><col style="width:9mm"><col style="width:78mm">${'<col>'.repeat(10)}</colgroup><thead><tr><th rowspan="2">BIL</th><th rowspan="2">NAMA</th>${k.map(x=>`<th>${x?dmy(x.split('|')[0]):''}</th>`).join('')}</tr><tr>${k.map(x=>`<th>${esc(x.split('|')[1]||'')}</th>`).join('')}</tr></thead><tbody>${list.map((n,i)=>`<tr><td>${i+1}</td><td class="n">${esc(n)}</td>${k.map(x=>`<td>${x&&data[x][n]?'TP'+data[x][n]:''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  $('print').innerHTML=h;
+}
+function printPBD(){buildPrint();window.print()}
+window.addEventListener('beforeprint',buildPrint);
+
+// Apps Script
+async function send(type,rows){
+  const url=$('url').value.trim();
+  if(!url.startsWith('https://script.google.com/'))return toast('Masukkan Web App URL di Tetapan');
+  if(!rows.length)return toast('Tiada rekod untuk dihantar');
+  try{
+    await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:$('key').value,type,rows})});
+    toast('Dihantar ke Google Sheet');
+  }catch{toast('Gagal dihantar. Semak internet & URL')}
+}
+$('url').value=get('url',DEFAULT_GAS_URL)||DEFAULT_GAS_URL;
+$('url').onchange=()=>set('url',$('url').value.trim()||DEFAULT_GAS_URL);
+$('key').value=get('key','');
+$('key').onchange=()=>set('key',$('key').value.trim());
+function resetURL(){localStorage.removeItem('az27_url');$('url').value=DEFAULT_GAS_URL;toast('URL lalai dipulihkan')}
+
+function render(){tabs();renderAtt();renderPBD()}
+$('a_date').value=$('p_date').value=today;
+$('a_date').onchange=renderAtt;$('p_date').onchange=$('p_sp').oninput=renderPBD;
+go(0);loadRPH();render();
+</script>
+</body>
+</html>
+
+```
