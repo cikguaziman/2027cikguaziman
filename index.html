@@ -384,6 +384,17 @@
           <div><label>Hari (Auto)</label><input id="r_hari" readonly></div>
         </div>
 
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label>Tajuk PdPc (Wajib — Membezakan Setiap RPH)</label>
+            <input id="r_tajuk_in" placeholder="Contoh: Pergi ke Pasar / Operasi Tambah Hingga 10" oninput="$('r_tajuk').value=this.value">
+          </div>
+          <div>
+            <label>Cadangan Tajuk Ringkas (Klik untuk isi)</label>
+            <div id="tajuk_chips" class="flex flex-wrap gap-1.5 pt-1"></div>
+          </div>
+        </div>
+
         <div class="grid sm:grid-cols-3 gap-3">
           <div>
             <label>1. Pilih SK (Standard Kandungan)</label>
@@ -622,7 +633,7 @@ const RPH_PRESETS={
   ]
 };
 
-const F=[['tema','Tema / Tajuk'],['sk','Standard Kandungan (SK)'],['sp','Standard Pembelajaran (SP)'],['obj','Objektif'],['kk','Kriteria Kejayaan'],['akt','Aktiviti'],['ref','Refleksi']];
+const F=[['tema','Tema / Bidang'],['tajuk','Tajuk PdPc (Unik Setiap RPH)'],['sk','Standard Kandungan (SK)'],['sp','Standard Pembelajaran (SP)'],['obj','Objektif'],['kk','Kriteria Kejayaan'],['akt','Aktiviti'],['ref','Refleksi']];
 $('r_minggu').innerHTML=Array.from({length:43},(_,i)=>`<option>M${String(i+1).padStart(2,'0')}</option>`).join('');
 $('rph').innerHTML=F.map(f=>`<div class="${f[0]==='akt'||f[0]==='ref'?'md:col-span-2':''}"><label>${f[1]}</label><textarea id="r_${f[0]}" rows="${f[0]==='akt'?4:2}"></textarea></div>`).join('');
 
@@ -698,7 +709,7 @@ function copyRPH(){copy(rphText(rphData()))}
 function sendRPH(){
   const d=rphData();
   saveRPH();
-  send('RPH',[[d.minggu,d.tarikh,`${d.sub} (${d.cls}) - ${d.gj}`,d.tema,d.sk,d.sp,d.obj,d.kk,d.akt,d.ref]]);
+  send('RPH',[[d.minggu,d.tarikh,`${d.sub} (${d.cls}) - ${d.gj}`,`${d.tajuk?d.tajuk+' | ':''}${d.tema}`,d.sk,d.sp,d.obj,d.kk,d.akt,d.ref]]);
 }
 function renderRPHDocs(){
   const q=($('rphSearch').value||'').trim().toLowerCase();
@@ -709,7 +720,7 @@ function renderRPHDocs(){
     return `<div class="row-card flex-wrap">
       <div class="min-w-0 flex-1">
         <div class="font-extrabold text-sm truncate">${esc(d.minggu)} • ${esc(dmy(d.tarikh))} (${esc(d.hari||'')}) • ${esc(d.sub)} (${esc(d.cls)})</div>
-        <div class="text-xs opacity-85 truncate mt-0.5">${esc(d.tema||'')} — ${esc(d.sp||'')}</div>
+        <div class="text-xs opacity-85 truncate mt-0.5">${esc(d.tajuk||d.tema||'')} — ${esc(d.sp||'')}</div>
       </div>
       <div class="flex gap-2 shrink-0">
         <button class="btn-open" type="button" onclick='loadDocToGen(${JSON.stringify(k)})'>Buka &amp; Edit</button>
@@ -978,6 +989,23 @@ function onSKPickChange(){
     sps.map((item,i)=>`<option value="${i}">${esc(item.sp.slice(0,110))}</option>`).join('');
 }
 
+
+const TAJUK_CHIPS={
+  'BM Tahun 3':['Keluarga Harmoni','Amalan Kebersihan','Kesihatan Diri','Keselamatan Jalan Raya','Perpaduan Kita','Warisan Budaya'],
+  'Matematik Tahun 1':['Kenal Nombor','Banding & Susun','Tambah Mudah','Tolak Mudah','Pecahan Asas','Wang & Masa']
+};
+function renderTajukChips(sub){
+  const el=$('tajuk_chips');
+  if(!el) return;
+  const list=TAJUK_CHIPS[sub||$('r_sub').value]||[];
+  el.innerHTML=list.map(t=>`<button type="button" class="chip-rec !py-1 !px-2.5 !text-[11px]" onclick="pickTajuk('${t}')">${esc(t)}</button>`).join('');
+}
+function pickTajuk(t){
+  $('r_tajuk_in').value=t;
+  $('r_tajuk').value=t;
+  applySelectedSKSP();
+}
+
 function onSPPickChange(){
   applySelectedSKSP();
 }
@@ -997,15 +1025,20 @@ function applySelectedSKSP(){
   const clsR=$('r_cls').value;
   const total=(names[clsR]&&names[clsR].length)||28;
 
-  $('r_tema').value=entry.tema||r.Tema||r.Tajuk||'';
+  const temaVal=entry.tema||r.Tema||r.Tajuk||'';
+  $('r_tema').value=temaVal;
+  const tajukNow=($('r_tajuk_in').value||$('r_tajuk').value||'').trim();
+  const tajukUse=tajukNow||temaVal;
+  if(tajukNow) $('r_tajuk').value=tajukNow;
   $('r_sk').value=entry.sk;
   $('r_sp').value=spText;
-  $('r_obj').value=`Pada akhir PdP, murid dapat menguasai ${spText} dengan bimbingan yang sesuai.`;
-  $('r_kk').value=`Murid berjaya apabila dapat melaksanakan tugasan berkaitan ${spText} dengan tepat.`;
-  $('r_akt').value=`1. Set induksi: Soal jawab & kaitkan dengan ${$('r_tema').value}.
+  $('r_obj').value=`Pada akhir PdP, murid dapat menguasai ${spText} melalui tajuk "${tajukUse}".`;
+  $('r_kk').value=`Murid berjaya apabila dapat melaksanakan tugasan berkaitan "${tajukUse}" (${spText}) dengan tepat.`;
+  $('r_akt').value=`1. Set induksi: Soal jawab & pencetus idea bertajuk "${tajukUse}".
 2. Langkah 1: Penerangan SK & SP (${spText}).
 3. Langkah 2: Latihan berpandu & perbincangan kumpulan (${clsR}).
 4. Penutup: Rumusan PdP (${hari}, ${dmy(tarikh)})${gj!=='Tiada'?' • Gabung jalin: '+gj:''}.`;
+  renderTajukChips(sub=$('r_sub').value);
   $('r_ref').value=`__ / ${total} murid mencapai objektif pada hari ${hari} (${dmy(tarikh)}).`;
   toast('SK & SP tunggal dimuatkan');
 }
@@ -1019,6 +1052,7 @@ syncRPHPresets=function(){
 $('a_date').value=$('p_date').value=$('r_tarikh').value=today;
 updateDayLabel();
 syncRPHPresets();
+renderTajukChips();
 $('r_minggu').addEventListener('change',()=>{if(MASTER_RPH_LOADED) buildCatalog();});
 $('a_date').onchange=renderAtt;
 $('p_sub').onchange=$('p_date').onchange=$('p_sp').oninput=renderPBD;
