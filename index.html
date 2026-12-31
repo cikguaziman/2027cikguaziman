@@ -348,20 +348,75 @@
       <div id="rptList" class="grid md:grid-cols-2 gap-3"></div>
     </section>
 
-    <section id="v3" class="panel-card space-y-4 hidden">
-      <h2 class="text-xl md:text-2xl font-extrabold">RPH Bahasa Melayu Tahun 3</h2>
-      <div class="grid sm:grid-cols-3 gap-3">
-        <div><label>Minggu</label><select id="r_minggu"></select></div>
-        <div><label>Tarikh</label><input type="date" id="r_tarikh"></div>
-        <div><label>Gabung Jalin</label>
-          <select id="r_gj"><option>Tiada</option><option>PKJR</option><option>Pendidikan Sivik</option><option>PKJR dan Pendidikan Sivik</option></select>
+    <!-- 3: RPH (Generator + Dokumentasi) -->
+    <section id="v3" class="space-y-4 hidden">
+      <div class="panel-card flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl md:text-2xl font-extrabold">Modul RPH</h2>
+          <p class="text-xs md:text-sm opacity-85 mt-0.5">Pilih Tarikh, Hari, SK &amp; SP untuk jana RPH automatik, atau buka Dokumentasi RPH.</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="subGen" class="tab-btn active" type="button" onclick="switchRPHMode('gen')">⚡ RPH Generator</button>
+          <button id="subDoc" class="tab-btn" type="button" onclick="switchRPHMode('doc')">🗂️ Dokumentasi RPH</button>
         </div>
       </div>
-      <div id="rph" class="grid md:grid-cols-2 gap-3"></div>
-      <div class="flex flex-wrap gap-2">
-        <button class="btn-pri" type="button" onclick="copyRPH()">Salin Teks RPH</button>
-        <button class="btn-sec" type="button" onclick="saveRPH()">Simpan</button>
-        <button class="btn-sec" type="button" onclick="sendRPH()">Hantar ke Sheet</button>
+
+      <!-- Mod 1: RPH Generator -->
+      <div id="rphGen" class="panel-card space-y-4">
+        <div class="grid sm:grid-cols-2 md:grid-cols-5 gap-3">
+          <div>
+            <label>Subjek</label>
+            <select id="r_sub" onchange="syncRPHPresets()">
+              <option value="BM Tahun 3">BM Tahun 3</option>
+              <option value="Matematik Tahun 1">Matematik Tahun 1</option>
+            </select>
+          </div>
+          <div>
+            <label>Kelas</label>
+            <select id="r_cls">
+              <option>3 Proaktif</option>
+              <option>1 Inspirasi</option>
+              <option>1 Kreatif</option>
+            </select>
+          </div>
+          <div><label>Minggu</label><select id="r_minggu"></select></div>
+          <div><label>Tarikh</label><input type="date" id="r_tarikh" onchange="updateDayLabel()"></div>
+          <div><label>Hari (Auto)</label><input id="r_hari" readonly></div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label>Preset SK &amp; SP (Analisis Pantas)</label>
+            <select id="r_preset" onchange="applyPreset()"></select>
+          </div>
+          <div>
+            <label>Gabung Jalin</label>
+            <select id="r_gj">
+              <option>Tiada</option>
+              <option>PKJR</option>
+              <option>Pendidikan Sivik</option>
+              <option>PKJR dan Pendidikan Sivik</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button class="btn-pri" type="button" onclick="generateRPH()">⚡ Jana RPH Lengkap</button>
+          <button class="btn-sec" type="button" onclick="copyRPH()">Salin Teks RPH</button>
+          <button class="btn-sec" type="button" onclick="saveRPH()">Simpan ke Dokumentasi</button>
+          <button class="btn-sec" type="button" onclick="sendRPH()">Hantar ke Sheet</button>
+        </div>
+
+        <div id="rph" class="grid md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Mod 2: Dokumentasi RPH -->
+      <div id="rphDoc" class="panel-card space-y-4 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold text-sm">Arkib Dokumentasi RPH Tersimpan</div>
+          <input id="rphSearch" class="!w-full sm:!w-64 !text-xs" placeholder="Cari minggu, tarikh, SK, SP atau tema..." oninput="renderRPHDocs()">
+        </div>
+        <div id="rphDocList" class="space-y-2.5"></div>
       </div>
     </section>
 
@@ -416,7 +471,6 @@
 
       <div id="p_notice" class="text-xs font-semibold bg-white/15 border border-white/20 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2"></div>
 
-      <!-- Senarai Rekod Tersimpan (klik untuk semak & edit semula) -->
       <div id="rec_wrap" class="space-y-1.5">
         <div class="text-[11px] font-bold opacity-85">Rekod Tersimpan (klik tarikh/SP untuk semak &amp; edit semula):</div>
         <div id="cols" class="flex flex-wrap gap-1.5"></div>
@@ -461,6 +515,8 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden'
 async function copy(s){try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast('Disalin')}
 const today=new Date().toLocaleDateString('en-CA');
 const dmy=d=>d?d.split('-').reverse().join('/'):'';
+const DAYS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+function dayName(d){if(!d)return '';const dt=new Date(d+'T00:00:00');return isNaN(dt)?'':DAYS[dt.getDay()]}
 
 const THEMES=[
   {name:'Profil', bg:'#163a70', ba:'#dcebf7', bb:'#f4e7d8', icon:'👨‍🏫', grad:'linear-gradient(135deg,#2563eb,#1e3a8a)'},
@@ -545,21 +601,140 @@ const REASONS=['Sakit/MC','Urusan Keluarga','Kokurikulum/Sukan','Ponteng','Benca
 function tabs(){document.querySelectorAll('.tabs').forEach(e=>e.innerHTML=CL.map((c,i)=>`<button type="button" class="tab-btn ${c===cls?'active':''}" onclick="selectClass(${i})">${c}</button>`).join(''))}
 function selectClass(i){
   cls=CL[i];
-  // Auto-cadang subjek ikut kelas (tetap boleh tukar manual)
-  if(cls[0]==='1') $('p_sub').value='Matematik';
-  else $('p_sub').value='BM';
+  $('p_sub').value = cls[0]==='1' ? 'Matematik' : 'BM';
   render();
 }
 
-const F=[['tema','Tema / Tajuk'],['sk','Standard Kandungan (SK)'],['sp','Standard Pembelajaran (SP)'],['obj','Objektif','Pada akhir PdP, murid dapat '],['kk','Kriteria Kejayaan','Murid berjaya apabila dapat '],['akt','Aktiviti','1. Set induksi:\n2. Aktiviti utama:\n3. Aktiviti berkumpulan:\n4. Penutup:'],['ref','Refleksi','__ / 28 murid mencapai objektif.\nTindakan susulan:']];
+// RPH Presets (Analisis SK & SP)
+const RPH_PRESETS={
+  'BM Tahun 3':[
+    {label:'1.1.1 — Mendengar & menyebut ujaran',tema:'Keluarga Berharmoni',sk:'1.1 Mendengar dan memberikan respons',sp:'1.1.1 Mendengar dan menyebut perkataan serta frasa dengan betul',obj:'mendengar dan menyebut sekurang-kurangnya 5 frasa berkaitan keluarga dengan sebutan yang jelas.',kk:'menyebut frasa dengan intonasi betul dan melengkapkan peta buih.',akt:'1. Set induksi: Soal jawab gambar keluarga.\n2. Aktiviti utama: Guru memperdengarkan rakaman/sebutan frasa SP 1.1.1.\n3. Aktiviti berkumpulan: Latihan menyebut dan menyusun kad frasa.\n4. Penutup: Rumusan nilai hormat-menghormati.'},
+    {label:'2.1.1 — Membaca & memahami teks',tema:'Kebudayaan Kita',sk:'2.1 Asas membaca dan memahami',sp:'2.1.1 Membaca dengan sebutan yang betul dan intonasi yang sesuai',obj:'membaca satu perenggan teks pendek dengan intonasi sesuai dan menjawab 3 soalan pemahaman.',kk:'membaca lancar dan menanda kata kunci dalam teks.',akt:'1. Set induksi: Teka-teki pakaian tradisional.\n2. Aktiviti utama: Bimbingan bacaan berpandu SP 2.1.1.\n3. Aktiviti berkumpulan: Bacaan bergilir dan perbincangan isi utama.\n4. Penutup: Kuiz lisan ringkas.'}
+  ],
+  'Matematik Tahun 1':[
+    {label:'1.1.1 — Menamakan nombor hingga 100',tema:'Nombor dan Operasi',sk:'1.1 Nilai nombor',sp:'1.1.1 Menyebut dan menamakan nombor hingga 100',obj:'menyebut dan menulis nilai nombor 1 hingga 100 dengan tepat.',kk:'memadankan kad angka dengan perkataan dan melengkapkan garis nombor.',akt:'1. Set induksi: Nyanyian/hitungan objek di kelas.\n2. Aktiviti utama: Penerangan nilai tempat menggunakan bongkah asas.\n3. Aktiviti berkumpulan: Permainan susun kad nombor menaik.\n4. Penutup: Semakan lembaran latihan ringkas.'},
+    {label:'2.1.1 — Tambah dalam lingkungan 100',tema:'Operasi Tambah',sk:'2.1 Tambah dalam lingkungan 100',sp:'2.1.1 Menambah dua nombor tanpa mengumpul semula',obj:'menyelesaikan sekurang-kurangnya 6 daripada 8 soalan tambah dengan betul.',kk:'menggunakan garis nombor/jadual nilai tempat untuk mengira.',akt:'1. Set induksi: Simulasi menambah pensel warna.\n2. Aktiviti utama: Demonstrasi langkah tambah SP 2.1.1.\n3. Aktiviti berkumpulan: Stesen kiraan pantas.\n4. Penutup: Refleksi jawapan bersama.'}
+  ]
+};
+
+const F=[['tema','Tema / Tajuk'],['sk','Standard Kandungan (SK)'],['sp','Standard Pembelajaran (SP)'],['obj','Objektif'],['kk','Kriteria Kejayaan'],['akt','Aktiviti'],['ref','Refleksi']];
 $('r_minggu').innerHTML=Array.from({length:43},(_,i)=>`<option>M${String(i+1).padStart(2,'0')}</option>`).join('');
 $('rph').innerHTML=F.map(f=>`<div class="${f[0]==='akt'||f[0]==='ref'?'md:col-span-2':''}"><label>${f[1]}</label><textarea id="r_${f[0]}" rows="${f[0]==='akt'?4:2}"></textarea></div>`).join('');
-function loadRPH(){const d=get('rph',{})[$('r_minggu').value]||{};F.forEach(f=>$('r_'+f[0]).value=d[f[0]]??f[2]??'');$('r_tarikh').value=d.tarikh||today;$('r_gj').value=d.gj||'Tiada'}
-const rphData=()=>Object.fromEntries(['minggu','tarikh','gj',...F.map(f=>f[0])].map(k=>[k,$('r_'+k).value]));
-function saveRPH(){const a=get('rph',{}),d=rphData();a[d.minggu]=d;set('rph',a);toast('RPH '+d.minggu+' disimpan')}
-function copyRPH(){const d=rphData();copy(`RPH BM TAHUN 3 (3 PROAKTIF)\nMinggu: ${d.minggu}\nTarikh: ${dmy(d.tarikh)}\nGabung jalin: ${d.gj}\n\n`+F.map(f=>f[1]+':\n'+d[f[0]]).join('\n\n'))}
-function sendRPH(){saveRPH();send('RPH',[Object.values(rphData())])}
-$('r_minggu').onchange=loadRPH;
+
+function updateDayLabel(){
+  const d=$('r_tarikh').value||today;
+  $('r_hari').value=dayName(d);
+}
+function syncRPHPresets(){
+  const sub=$('r_sub').value;
+  const list=RPH_PRESETS[sub]||[];
+  $('r_preset').innerHTML='<option value="">-- Pilih SK & SP --</option>'+list.map((p,i)=>`<option value="${i}">${esc(p.label)}</option>`).join('');
+}
+function applyPreset(){
+  const sub=$('r_sub').value;
+  const idx=$('r_preset').value;
+  if(idx==='')return;
+  const p=(RPH_PRESETS[sub]||[])[+idx];
+  if(!p)return;
+  $('r_sk').value=p.sk;
+  $('r_sp').value=p.sp;
+  $('r_tema').value=p.tema;
+  generateRPH(true);
+}
+function generateRPH(silent=false){
+  const sub=$('r_sub').value;
+  const clsR=$('r_cls').value;
+  const tarikh=$('r_tarikh').value||today;
+  const hari=dayName(tarikh);
+  const gj=$('r_gj').value;
+  const sk=$('r_sk').value.trim()||'Standard Kandungan berkaitan';
+  const sp=$('r_sp').value.trim()||'Standard Pembelajaran berkaitan';
+  const tema=$('r_tema').value.trim()||(sub.startsWith('BM')?'Kemahiran Berbahasa':'Nombor & Operasi');
+  const list=RPH_PRESETS[sub]||[];
+  const matched=list.find(x=>sp.toLowerCase().includes(x.label.split(' ')[0].toLowerCase()) || sk.toLowerCase().includes(x.sk.slice(0,8).toLowerCase()));
+
+  $('r_tema').value=tema;
+  $('r_obj').value='Pada akhir PdP, murid dapat '+(matched?matched.obj:`menguasai ${sp} dengan bimbingan minimum.`);
+  $('r_kk').value='Murid berjaya apabila dapat '+(matched?matched.kk:`melengkapkan latihan ${sp} dengan tepat.`);
+  $('r_akt').value=matched
+    ? matched.akt+(gj!=='Tiada'?`\n5. Gabung jalin: Disepadukan dengan elemen ${gj}.`:'')
+    : `1. Set induksi: Soal jawab & pencetus idea (${tema}).\n2. Aktiviti utama: Penerangan dan analisis ${sk} / ${sp}.\n3. Aktiviti berkumpulan: Perbincangan & pembentangan hasil kerja (${clsR}).\n4. Penutup: Rumusan PdP (${hari}, ${dmy(tarikh)})${gj!=='Tiada'?' • Gabung jalin: '+gj:''}.`;
+  const total=(names[clsR]&&names[clsR].length)||28;
+  $('r_ref').value=`__ / ${total} murid mencapai objektif pada hari ${hari} (${dmy(tarikh)}).\nTindakan susulan: Bimbingan individu / pengayaan diteruskan.`;
+  if(!silent) toast('RPH lengkap dijana');
+}
+function switchRPHMode(mode){
+  const isGen=mode==='gen';
+  $('rphGen').classList.toggle('hidden',!isGen);
+  $('rphDoc').classList.toggle('hidden',isGen);
+  $('subGen').classList.toggle('active',isGen);
+  $('subDoc').classList.toggle('active',!isGen);
+  if(!isGen) renderRPHDocs();
+}
+function rphData(){
+  const tarikh=$('r_tarikh').value||today;
+  const obj=Object.fromEntries(['sub','cls','minggu','tarikh','hari','preset','gj',...F.map(f=>f[0])].map(k=>[k,$(`r_${k}`)?$(`r_${k}`).value:'']));
+  obj.hari=dayName(tarikh);
+  return obj;
+}
+function saveRPH(){
+  const d=rphData();
+  const key=`${d.minggu}|${d.tarikh}|${d.sub}|${d.cls}`;
+  const a=get('rph_docs',{});
+  a[key]=d;
+  set('rph_docs',a);
+  toast('Disimpan ke Dokumentasi RPH');
+  renderRPHDocs();
+}
+function rphText(d){
+  return `RPH ${d.sub.toUpperCase()} (${d.cls})\nMinggu: ${d.minggu} | Tarikh: ${dmy(d.tarikh)} (${d.hari})\nGabung jalin: ${d.gj}\n\n`+F.map(f=>f[1]+':\n'+d[f[0]]).join('\n\n');
+}
+function copyRPH(){copy(rphText(rphData()))}
+function sendRPH(){
+  const d=rphData();
+  saveRPH();
+  send('RPH',[[d.minggu,d.tarikh,`${d.sub} (${d.cls}) - ${d.gj}`,d.tema,d.sk,d.sp,d.obj,d.kk,d.akt,d.ref]]);
+}
+function renderRPHDocs(){
+  const q=($('rphSearch').value||'').trim().toLowerCase();
+  const all=get('rph_docs',{});
+  const keys=Object.keys(all).sort().reverse().filter(k=>!q || (k+' '+JSON.stringify(all[k])).toLowerCase().includes(q));
+  $('rphDocList').innerHTML=keys.length?keys.map(k=>{
+    const d=all[k];
+    return `<div class="row-card flex-wrap">
+      <div class="min-w-0 flex-1">
+        <div class="font-extrabold text-sm truncate">${esc(d.minggu)} • ${esc(dmy(d.tarikh))} (${esc(d.hari||'')}) • ${esc(d.sub)} (${esc(d.cls)})</div>
+        <div class="text-xs opacity-85 truncate mt-0.5">${esc(d.tema||'')} — ${esc(d.sp||'')}</div>
+      </div>
+      <div class="flex gap-2 shrink-0">
+        <button class="btn-open" type="button" onclick='loadDocToGen(${JSON.stringify(k)})'>Buka &amp; Edit</button>
+        <button class="btn-sec !py-1.5 !px-3 !text-xs" type="button" onclick='copy(rphText(get("rph_docs",{})[${JSON.stringify(k)}]))'>Salin</button>
+        <button class="btn-sec !py-1.5 !px-3 !text-xs" type="button" onclick='delRPHDoc(${JSON.stringify(k)})'>Padam</button>
+      </div>
+    </div>`;
+  }).join(''):'<p class="text-xs opacity-80">Belum ada RPH dalam Dokumentasi.</p>';
+}
+function loadDocToGen(k){
+  const d=(get('rph_docs',{})||{})[k];
+  if(!d)return;
+  $('r_sub').value=d.sub||'BM Tahun 3';
+  syncRPHPresets();
+  $('r_cls').value=d.cls||'3 Proaktif';
+  $('r_minggu').value=d.minggu||'M01';
+  $('r_tarikh').value=d.tarikh||today;
+  updateDayLabel();
+  $('r_gj').value=d.gj||'Tiada';
+  F.forEach(f=>$('r_'+f[0]).value=d[f[0]]||'');
+  switchRPHMode('gen');
+  toast('RPH dimuatkan untuk disemak/diedit');
+}
+function delRPHDoc(k){
+  const a=get('rph_docs',{});
+  delete a[k];
+  set('rph_docs',a);
+  renderRPHDocs();
+  toast('Rekod RPH dipadam');
+}
 
 const day=()=>((att[cls]??={})[$('a_date').value]??={});
 const why=x=>x.r+(x.n&&x.r==='Lain-lain'?': '+x.n:'');
@@ -577,7 +752,6 @@ function sendAtt(){const d=day();send('Kehadiran',(names[cls]||[]).map(n=>[$('a_
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=(await f.text()).replace(/^\uFEFF/,'').split(/\r?\n/);$('bulk').value=lines.filter(Boolean).join('\n');e.target.value=''};
 function importNames(){const l=[...new Set($('bulk').value.split('\n').map(s=>s.replace(/^\s*\d+[.)\t ]+/,'').trim().toUpperCase()).filter(Boolean))];if(!l.length)return toast('Tiada nama');names[cls]=l;set('names',names);$('bulk').value='';render()}
 
-// PBD: Struktur kunci baharu -> subjek|tarikh|sp
 const subKey=()=>($('p_sub').value||'BM').trim();
 const recKey=()=>`${subKey()}|${$('p_date').value}|${$('p_sp').value.trim()}`;
 const parseKey=k=>{
@@ -617,7 +791,6 @@ function renderPBD(){
       }).join('')
     : '<p class="text-xs opacity-80 py-2">Belum ada nama murid untuk kelas ini. Sila import di tab Kehadiran.</p>';
 
-  // Tapis rekod tersimpan mengikut subjek yang sedang dipilih
   const keys=Object.keys(allCls).filter(k=>parseKey(k).sub===sub).sort();
   $('cols').innerHTML=keys.length
     ? keys.map(k=>{
@@ -716,10 +889,12 @@ function resetURL(){
 }
 
 function render(){tabs();renderAtt();renderPBD()}
-$('a_date').value=$('p_date').value=today;
+$('a_date').value=$('p_date').value=$('r_tarikh').value=today;
+updateDayLabel();
+syncRPHPresets();
 $('a_date').onchange=renderAtt;
 $('p_sub').onchange=$('p_date').onchange=$('p_sp').oninput=renderPBD;
-go(0);loadRPH();updateCfgStatus();render();
+go(0);updateCfgStatus();render();renderRPHDocs();
 </script>
 </body>
 </html>
