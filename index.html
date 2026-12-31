@@ -384,14 +384,18 @@
           <div><label>Hari (Auto)</label><input id="r_hari" readonly></div>
         </div>
 
-        <div class="grid sm:grid-cols-2 gap-3">
+        <div class="grid sm:grid-cols-3 gap-3">
           <div>
-            <label>Preset SK &amp; SP (Analisis Pantas)</label>
-            <select id="r_preset" onchange="applyPreset()"></select>
+            <label>1. Pilih SK (Standard Kandungan)</label>
+            <select id="r_sk_pick" onchange="onSKPickChange()"><option value="">Memuatkan SK...</option></select>
+          </div>
+          <div>
+            <label>2. Pilih SP (Satu SP Sahaja)</label>
+            <select id="r_sp_pick" onchange="onSPPickChange()"><option value="">Pilih SK dahulu</option></select>
           </div>
           <div>
             <label>Gabung Jalin</label>
-            <select id="r_gj">
+            <select id="r_gj" onchange="applySelectedSKSP()">
               <option>Tiada</option>
               <option>PKJR</option>
               <option>Pendidikan Sivik</option>
@@ -399,16 +403,7 @@
             </select>
           </div>
         </div>
-
-        <div class="grid sm:grid-cols-2 gap-3">
-          <div>
-            <label>Rekod Master RPH 2027 (609 Rekod dari Google Sheets)</label>
-            <select id="r_master" onchange="applyMasterRPH()"><option value="">Memuatkan Master_RPH...</option></select>
-          </div>
-          <div class="flex items-end">
-            <div id="rph_master_status" class="text-xs font-semibold bg-white/15 border border-white/20 rounded-xl px-3 py-2.5 w-full">Menyambung ke Master_RPH...</div>
-          </div>
-        </div>
+        <div id="rph_master_status" class="text-xs font-semibold bg-white/15 border border-white/20 rounded-xl px-3 py-2">Menyambung ke Master_RPH...</div>
 
         <div class="flex flex-wrap gap-2">
           <button class="btn-pri" type="button" onclick="generateRPH()">⚡ Jana RPH Lengkap</button>
@@ -918,67 +913,113 @@ async function loadMasterRPH(){
     MASTER_RPH_ROWS=Array.isArray(json)?json:[];
     MASTER_RPH_LOADED=true;
     if(st) st.textContent=`✓ Master_RPH sedia: ${MASTER_RPH_ROWS.length} rekod`;
-    populateMasterDropdown();
+    buildCatalog();
   }catch(err){
     if(st) st.textContent='! Gagal muat Master_RPH (guna preset lalai)';
     if($('r_master')) $('r_master').innerHTML='<option value="">Tiada sambungan Master_RPH</option>';
   }
 }
 
-function populateMasterDropdown(){
-  const sel=$('r_master');
-  if(!sel) return;
+let RPH_CATALOG=[];
+
+function splitCodes(raw){
+  const txt=String(raw||'').trim();
+  if(!txt) return [];
+  const parts=txt.split(/(?=(?:\(PKJR\)\s*)?\d+\.\d+(?:\.\d+)?\s+[A-ZÀ-ÿa-z])/g)
+    .map(s=>s.trim()).filter(Boolean);
+  return parts.length?parts:[txt];
+}
+
+function buildCatalog(){
   const sub=$('r_sub').value;
-  const minggu=$('r_minggu').value;
   const wantMat=sub.toUpperCase().includes('MATEMATIK');
-  const filtered=MASTER_RPH_ROWS.filter(r=>{
-    const rSub=String(r.Subjek||'').toUpperCase();
-    const matchSub=wantMat?rSub.includes('MATEMATIK'):(rSub.includes('BAHASA')||rSub.includes('BM'));
-    const matchM=!minggu || !r.Minggu || String(r.Minggu).trim().toUpperCase()===minggu.toUpperCase();
-    return matchSub && matchM;
-  });
-  const list=filtered.length?filtered:MASTER_RPH_ROWS.filter(r=>{
+  const rows=MASTER_RPH_ROWS.filter(r=>{
     const rSub=String(r.Subjek||'').toUpperCase();
     return wantMat?rSub.includes('MATEMATIK'):(rSub.includes('BAHASA')||rSub.includes('BM'));
   });
-  sel.innerHTML='<option value="">-- Pilih rekod Master_RPH ('+list.length+') --</option>'+
-    list.map((r,idx)=>{
-      const gIdx=MASTER_RPH_ROWS.indexOf(r);
-      const label=`[${r.ID||idx+1}] ${r.Minggu||'-'} | ${r.Tajuk||'-'} — ${r.SK||''}`;
-      return `<option value="${gIdx}">${esc(label.slice(0,120))}</option>`;
-    }).join('');
+  const map=new Map();
+  rows.forEach(r=>{
+    const skList=splitCodes(r.SK);
+    const spList=splitCodes(r.SP);
+    skList.forEach(sk=>{
+      const skKey=sk.slice(0,90);
+      if(!map.has(skKey)){
+        map.set(skKey,{sk, tema:r.Tema||r.Tajuk||'', sps:new Map(), row:r});
+      }
+      const entry=map.get(skKey);
+      spList.forEach(sp=>{
+        const spKey=sp.slice(0,90);
+        if(!entry.sps.has(spKey)){
+          entry.sps.set(spKey,{sp, row:r});
+        }
+      });
+    });
+  });
+  RPH_CATALOG=[...map.values()];
+  const skSel=$('r_sk_pick');
+  if(!skSel) return;
+  skSel.innerHTML='<option value="">-- Pilih SK ('+RPH_CATALOG.length+') --</option>'+
+    RPH_CATALOG.map((e,i)=>`<option value="${i}">${esc(e.sk.slice(0,110))}</option>`).join('');
+  $('r_sp_pick').innerHTML='<option value="">Pilih SK dahulu</option>';
 }
 
-function applyMasterRPH(){
-  const idx=+$('r_master').value;
-  if(Number.isNaN(idx) || !MASTER_RPH_ROWS[idx]) return;
-  const r=MASTER_RPH_ROWS[idx];
+function onSKPickChange(){
+  const idx=+$('r_sk_pick').value;
+  const spSel=$('r_sp_pick');
+  if(Number.isNaN(idx) || !RPH_CATALOG[idx]){
+    spSel.innerHTML='<option value="">Pilih SK dahulu</option>';
+    return;
+  }
+  const entry=RPH_CATALOG[idx];
+  const sps=[...entry.sps.values()];
+  $('r_sk').value=entry.sk;
+  $('r_tema').value=entry.tema||'';
+  spSel.innerHTML='<option value="">-- Pilih 1 SP ('+sps.length+') --</option>'+
+    sps.map((item,i)=>`<option value="${i}">${esc(item.sp.slice(0,110))}</option>`).join('');
+}
+
+function onSPPickChange(){
+  applySelectedSKSP();
+}
+
+function applySelectedSKSP(){
+  const skIdx=+$('r_sk_pick').value;
+  const spIdx=+$('r_sp_pick').value;
+  if(Number.isNaN(skIdx) || !RPH_CATALOG[skIdx]) return;
+  const entry=RPH_CATALOG[skIdx];
+  const sps=[...entry.sps.values()];
+  const chosen=sps[spIdx]||sps[0];
+  const r=chosen?chosen.row:entry.row;
+  const spText=chosen?chosen.sp:(r.SP||'');
+  const gj=$('r_gj').value;
   const tarikh=$('r_tarikh').value||today;
   const hari=dayName(tarikh);
-  const gj=$('r_gj').value;
-  $('r_tema').value=r.Tema||r.Tajuk||'';
-  $('r_sk').value=r.SK||'';
-  $('r_sp').value=r.SP||'';
-  $('r_obj').value=r.Objektif||'';
-  $('r_kk').value=r.Kriteria_Kejayaan||'';
-  const aktBase=r.Aktiviti||'';
-  $('r_akt').value=aktBase+(gj!=='Tiada'?`\nGabung jalin: ${gj}.`:'');
   const clsR=$('r_cls').value;
   const total=(names[clsR]&&names[clsR].length)||28;
-  $('r_ref').value=r.Refleksi||`__ / ${total} murid mencapai objektif pada hari ${hari} (${dmy(tarikh)}).`;
-  toast(`Dimuatkan: ${r.ID||'Rekod'}`);
+
+  $('r_tema').value=entry.tema||r.Tema||r.Tajuk||'';
+  $('r_sk').value=entry.sk;
+  $('r_sp').value=spText;
+  $('r_obj').value=`Pada akhir PdP, murid dapat menguasai ${spText} dengan bimbingan yang sesuai.`;
+  $('r_kk').value=`Murid berjaya apabila dapat melaksanakan tugasan berkaitan ${spText} dengan tepat.`;
+  $('r_akt').value=`1. Set induksi: Soal jawab & kaitkan dengan ${$('r_tema').value}.
+2. Langkah 1: Penerangan SK & SP (${spText}).
+3. Langkah 2: Latihan berpandu & perbincangan kumpulan (${clsR}).
+4. Penutup: Rumusan PdP (${hari}, ${dmy(tarikh)})${gj!=='Tiada'?' • Gabung jalin: '+gj:''}.`;
+  $('r_ref').value=`__ / ${total} murid mencapai objektif pada hari ${hari} (${dmy(tarikh)}).`;
+  toast('SK & SP tunggal dimuatkan');
 }
 
 const _origSyncPresets=syncRPHPresets;
 syncRPHPresets=function(){
   _origSyncPresets();
-  if(MASTER_RPH_LOADED) populateMasterDropdown();
+  if(MASTER_RPH_LOADED) buildCatalog();
 };
 
 $('a_date').value=$('p_date').value=$('r_tarikh').value=today;
 updateDayLabel();
 syncRPHPresets();
-$('r_minggu').addEventListener('change',()=>{if(MASTER_RPH_LOADED) populateMasterDropdown();});
+$('r_minggu').addEventListener('change',()=>{if(MASTER_RPH_LOADED) buildCatalog();});
 $('a_date').onchange=renderAtt;
 $('p_sub').onchange=$('p_date').onchange=$('p_sp').oninput=renderPBD;
 go(0);updateCfgStatus();render();renderRPHDocs();
