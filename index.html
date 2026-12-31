@@ -228,6 +228,23 @@
     font-weight:700;
     cursor:pointer;
   }
+  .chip-rec{
+    background:rgba(255,255,255,.18);
+    color:#fff;
+    border:1px solid rgba(255,255,255,.3);
+    border-radius:999px;
+    padding:6px 12px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+    transition:all .18s var(--ease);
+  }
+  .chip-rec.active{
+    background:#fff;
+    color:#0f172a;
+    border-color:#fff;
+    box-shadow:0 6px 14px rgba(0,0,0,.18);
+  }
 
   input,select,textarea{
     background:#ffffff !important;
@@ -381,7 +398,14 @@
         <span id="p_badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-white/20"></span>
       </div>
 
-      <div class="grid sm:grid-cols-3 gap-3 items-end">
+      <div class="grid sm:grid-cols-4 gap-3 items-end">
+        <div>
+          <label>Subjek</label>
+          <select id="p_sub">
+            <option value="BM">Bahasa Melayu (BM)</option>
+            <option value="Matematik">Matematik</option>
+          </select>
+        </div>
         <div><label>Tarikh Penilaian</label><input type="date" id="p_date"></div>
         <div><label>Kod SP</label><input id="p_sp" placeholder="Contoh: 1.1.1"></div>
         <div class="flex gap-2">
@@ -390,8 +414,12 @@
         </div>
       </div>
 
-      <div id="p_notice" class="text-xs font-semibold bg-white/15 border border-white/20 rounded-xl px-3 py-2">
-        Senarai nama dipaparkan mengikut kelas. Isi <b>Kod SP</b> di atas untuk aktifkan pilihan TP setiap murid.
+      <div id="p_notice" class="text-xs font-semibold bg-white/15 border border-white/20 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2"></div>
+
+      <!-- Senarai Rekod Tersimpan (klik untuk semak & edit semula) -->
+      <div id="rec_wrap" class="space-y-1.5">
+        <div class="text-[11px] font-bold opacity-85">Rekod Tersimpan (klik tarikh/SP untuk semak &amp; edit semula):</div>
+        <div id="cols" class="flex flex-wrap gap-1.5"></div>
       </div>
 
       <div id="plist" class="grid md:grid-cols-2 gap-x-6 divide-y divide-white/10"></div>
@@ -401,7 +429,6 @@
         <button class="btn-sec" type="button" onclick="printPBD()">Cetak A4 Melintang (10 SP)</button>
         <button class="btn-sec" type="button" onclick="clearCurrentSP()">Kosongkan SP Ini</button>
       </div>
-      <div id="cols" class="flex flex-wrap gap-1.5"></div>
     </section>
 
     <section id="v6" class="panel-card space-y-3 max-w-2xl hidden">
@@ -430,7 +457,7 @@ const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('az27_'+k));return v===null||v===undefined?d:v}catch{return d}};
 const set=(k,v)=>{try{localStorage.setItem('az27_'+k,JSON.stringify(v))}catch{}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.add('hidden'),3000)}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.add('hidden'),2600)}
 async function copy(s){try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast('Disalin')}
 const today=new Date().toLocaleDateString('en-CA');
 const dmy=d=>d?d.split('-').reverse().join('/'):'';
@@ -515,7 +542,14 @@ if(!Array.isArray(names['3 Proaktif'])||!names['3 Proaktif'].length){names['3 Pr
 let att=get('att',{}),pbd=get('pbd',{}),cls=CL[2];
 const REASONS=['Sakit/MC','Urusan Keluarga','Kokurikulum/Sukan','Ponteng','Bencana/Cuaca','Kuarantin','Urusan Rasmi','Lain-lain'];
 
-function tabs(){document.querySelectorAll('.tabs').forEach(e=>e.innerHTML=CL.map((c,i)=>`<button type="button" class="tab-btn ${c===cls?'active':''}" onclick="cls=CL[${i}];render()">${c}</button>`).join(''))}
+function tabs(){document.querySelectorAll('.tabs').forEach(e=>e.innerHTML=CL.map((c,i)=>`<button type="button" class="tab-btn ${c===cls?'active':''}" onclick="selectClass(${i})">${c}</button>`).join(''))}
+function selectClass(i){
+  cls=CL[i];
+  // Auto-cadang subjek ikut kelas (tetap boleh tukar manual)
+  if(cls[0]==='1') $('p_sub').value='Matematik';
+  else $('p_sub').value='BM';
+  render();
+}
 
 const F=[['tema','Tema / Tajuk'],['sk','Standard Kandungan (SK)'],['sp','Standard Pembelajaran (SP)'],['obj','Objektif','Pada akhir PdP, murid dapat '],['kk','Kriteria Kejayaan','Murid berjaya apabila dapat '],['akt','Aktiviti','1. Set induksi:\n2. Aktiviti utama:\n3. Aktiviti berkumpulan:\n4. Penutup:'],['ref','Refleksi','__ / 28 murid mencapai objektif.\nTindakan susulan:']];
 $('r_minggu').innerHTML=Array.from({length:43},(_,i)=>`<option>M${String(i+1).padStart(2,'0')}</option>`).join('');
@@ -543,18 +577,32 @@ function sendAtt(){const d=day();send('Kehadiran',(names[cls]||[]).map(n=>[$('a_
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=(await f.text()).replace(/^\uFEFF/,'').split(/\r?\n/);$('bulk').value=lines.filter(Boolean).join('\n');e.target.value=''};
 function importNames(){const l=[...new Set($('bulk').value.split('\n').map(s=>s.replace(/^\s*\d+[.)\t ]+/,'').trim().toUpperCase()).filter(Boolean))];if(!l.length)return toast('Tiada nama');names[cls]=l;set('names',names);$('bulk').value='';render()}
 
-const key=()=>$('p_date').value+'|'+$('p_sp').value.trim();
+// PBD: Struktur kunci baharu -> subjek|tarikh|sp
+const subKey=()=>($('p_sub').value||'BM').trim();
+const recKey=()=>`${subKey()}|${$('p_date').value}|${$('p_sp').value.trim()}`;
+const parseKey=k=>{
+  const p=k.split('|');
+  if(p.length===3) return {sub:p[0], d:p[1], sp:p[2]};
+  return {sub:'BM', d:p[0]||'', sp:p[1]||''};
+};
 const max=()=>cls[0]==='1'?3:6;
 function quickSP(code){$('p_sp').value=code;renderPBD()}
+
 function renderPBD(){
+  const sub=subKey();
   const sp=$('p_sp').value.trim();
-  const c=(pbd[cls]||{})[key()]||{};
+  const dVal=$('p_date').value;
+  const rk=recKey();
+  const allCls=pbd[cls]||{};
+  const c=allCls[rk]||{};
   const l=names[cls]||[];
   const m=max();
-  $('p_badge').textContent=`${cls} • TP1–TP${m} (${l.length} murid)`;
+  const cnt=Object.keys(c).length;
+
+  $('p_badge').textContent=`${cls} • ${sub} • TP1–TP${m} (${l.length} murid)`;
   $('p_notice').innerHTML=sp
-    ? `Menilai <b>${esc(sp)}</b> pada <b>${esc(dmy($('p_date').value))}</b> (${Object.keys(c).length}/${l.length} murid bertanda).`
-    : `Senarai nama dipaparkan untuk <b>${esc(cls)}</b>. Isi <b>Kod SP</b> di atas (atau tekan 1.1.1 / 2.1.1) untuk pilih TP.`;
+    ? `<span>Menilai <b>${esc(sub)}</b> • <b>${esc(sp)}</b> pada <b>${esc(dmy(dVal))}</b> (${cnt}/${l.length} murid bertanda).</span><span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px]">${cnt?'✓ Auto-simpan aktif':'Belum ada TP'}</span>`
+    : `<span>Senarai nama dipaparkan untuk <b>${esc(cls)}</b>. Pilih <b>Subjek</b>, <b>Tarikh</b> &amp; isi <b>Kod SP</b> untuk mula tanda TP.</span>`;
 
   $('plist').innerHTML=l.length
     ? l.map((n,i)=>{
@@ -569,44 +617,65 @@ function renderPBD(){
       }).join('')
     : '<p class="text-xs opacity-80 py-2">Belum ada nama murid untuk kelas ini. Sila import di tab Kehadiran.</p>';
 
-  $('cols').innerHTML=Object.keys(pbd[cls]||{}).sort().map(k=>{
-    const[d,s]=k.split('|');
-    return `<button type="button" class="btn-sec !py-1 !px-3 !text-xs" data-k="${esc(k)}">${esc(s)} • ${dmy(d)}</button>`;
-  }).join('');
+  // Tapis rekod tersimpan mengikut subjek yang sedang dipilih
+  const keys=Object.keys(allCls).filter(k=>parseKey(k).sub===sub).sort();
+  $('cols').innerHTML=keys.length
+    ? keys.map(k=>{
+        const info=parseKey(k);
+        const total=Object.keys(allCls[k]||{}).length;
+        const active=k===rk?'active':'';
+        return `<button type="button" class="chip-rec ${active}" data-k="${esc(k)}">${dmy(info.d)} • ${esc(info.sp)} (${total})</button>`;
+      }).join('')
+    : `<span class="text-xs opacity-75">Belum ada rekod tersimpan untuk ${esc(sub)} (${esc(cls)}).</span>`;
+
   $('cols').onclick=e=>{
     const k=e.target.dataset.k;
     if(!k)return;
-    [$('p_date').value,$('p_sp').value]=k.split('|');
+    const info=parseKey(k);
+    $('p_sub').value=info.sub;
+    $('p_date').value=info.d;
+    $('p_sp').value=info.sp;
     renderPBD();
+    toast(`Rekod ${dmy(info.d)} (${info.sp}) dibuka`);
   };
 }
+
 function setTP(i,v){
   const sp=$('p_sp').value.trim();
   if(!sp)return toast('Isi Kod SP dahulu');
-  const c=((pbd[cls]??={})[key()]??={}),n=names[cls][i];
+  const rk=recKey();
+  const c=((pbd[cls]??={})[rk]??={}),n=names[cls][i];
   v?c[n]=+v:delete c[n];
-  if(!Object.keys(c).length)delete pbd[cls][key()];
+  if(!Object.keys(c).length)delete pbd[cls][rk];
   set('pbd',pbd);
   renderPBD();
+  toast(v?`${n.split(' ')[0]} disimpan: TP${v}`:`TP dipadam`);
 }
+
 function clearCurrentSP(){
-  const k=key();
-  if(!pbd[cls]||!pbd[cls][k])return toast('Tiada rekod SP ini untuk dikosongkan');
-  delete pbd[cls][k];
+  const rk=recKey();
+  if(!pbd[cls]||!pbd[cls][rk])return toast('Tiada rekod SP ini untuk dikosongkan');
+  delete pbd[cls][rk];
   set('pbd',pbd);
   renderPBD();
   toast('Rekod SP dikosongkan');
 }
+
 function sendPBD(){
-  const c=(pbd[cls]||{})[key()];
+  const rk=recKey();
+  const c=(pbd[cls]||{})[rk];
   if(!c||!Object.keys(c).length)return toast('Pilih sekurang-kurangnya satu TP dahulu');
-  send('PBD',(names[cls]||[]).filter(n=>c[n]).map(n=>[$('p_date').value,cls,$('p_sp').value.trim(),n,'TP'+c[n]]));
+  send('PBD',(names[cls]||[]).filter(n=>c[n]).map(n=>[$('p_date').value,cls,`${subKey()} - ${$('p_sp').value.trim()}`,n,'TP'+c[n]]));
 }
+
 function buildPrint(){
-  const data=pbd[cls]||{},keys=Object.keys(data).sort(),pages=Math.max(1,Math.ceil(keys.length/10)),l=names[cls]||[];
+  const sub=subKey();
+  const data=pbd[cls]||{};
+  const keys=Object.keys(data).filter(k=>parseKey(k).sub===sub).sort();
+  const pages=Math.max(1,Math.ceil(keys.length/10)),l=names[cls]||[];
   let h='';
   for(let p=0;p<pages;p++){const k=keys.slice(p*10,p*10+10);while(k.length<10)k.push('');
-    h+=`<div class="pg"><p><b>SK Taman Kota Kulai — PBD (${cls})</b> • Halaman ${p+1}/${pages}</p><table><colgroup><col style="width:9mm"><col style="width:78mm">${'<col>'.repeat(10)}</colgroup><thead><tr><th rowspan="2">BIL</th><th rowspan="2">NAMA</th>${k.map(x=>`<th>${x?dmy(x.split('|')[0]):''}</th>`).join('')}</tr><tr>${k.map(x=>`<th>${esc(x.split('|')[1]||'')}</th>`).join('')}</tr></thead><tbody>${l.map((n,i)=>`<tr><td>${i+1}</td><td class="n">${esc(n)}</td>${k.map(x=>`<td>${x&&data[x][n]?'TP'+data[x][n]:''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    h+=`<div class="pg"><p><b>SK Taman Kota Kulai — PBD ${esc(sub)} (${cls})</b> • Halaman ${p+1}/${pages}</p><table><colgroup><col style="width:9mm"><col style="width:78mm">${'<col>'.repeat(10)}</colgroup><thead><tr><th rowspan="2">BIL</th><th rowspan="2">NAMA</th>${k.map(x=>`<th>${x?dmy(parseKey(x).d):''}</th>`).join('')}</tr><tr>${k.map(x=>`<th>${esc(x?parseKey(x).sp:'')}</th>`).join('')}</tr></thead><tbody>${l.map((n,i)=>`<tr><td>${i+1}</td><td class="n">${esc(n)}</td>${k.map(x=>`<td>${x&&data[x][n]?'TP'+data[x][n]:''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   $('print').innerHTML=h;
 }
@@ -648,7 +717,8 @@ function resetURL(){
 
 function render(){tabs();renderAtt();renderPBD()}
 $('a_date').value=$('p_date').value=today;
-$('a_date').onchange=renderAtt;$('p_date').onchange=$('p_sp').oninput=renderPBD;
+$('a_date').onchange=renderAtt;
+$('p_sub').onchange=$('p_date').onchange=$('p_sp').oninput=renderPBD;
 go(0);loadRPH();updateCfgStatus();render();
 </script>
 </body>
