@@ -229,7 +229,6 @@
     cursor:pointer;
   }
 
-  /* Paksa tulisan gelap & jelas dalam semua kotak putih */
   input,select,textarea{
     background:#ffffff !important;
     color:#0f172a !important;
@@ -241,15 +240,8 @@
     font-weight:600;
     color-scheme:light;
   }
-  input::placeholder,textarea::placeholder{
-    color:#64748b !important;
-    font-weight:500;
-  }
-  select option{
-    background:#ffffff !important;
-    color:#0f172a !important;
-    font-weight:600;
-  }
+  input::placeholder,textarea::placeholder{color:#64748b !important;font-weight:500}
+  select option{background:#ffffff !important;color:#0f172a !important;font-weight:600}
   label{font-size:12px;font-weight:700;opacity:.92;display:block;margin-bottom:4px}
 
   #print{display:none}
@@ -269,7 +261,6 @@
 <body>
 <div id="app" class="min-h-screen flex flex-col">
 
-  <!-- Header Putih Atas -->
   <header class="top-head">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -285,7 +276,6 @@
     </div>
   </header>
 
-  <!-- Hero Banner Karousel 3D -->
   <section class="hero">
     <div class="max-w-5xl mx-auto h-full relative">
       <div class="sticker float-a top-6 left-4 md:left-10">📚 DSKP</div>
@@ -303,14 +293,11 @@
     </div>
   </section>
 
-  <!-- Tab Bar Melintang -->
   <nav class="tabs-bar">
     <div id="nav" class="max-w-5xl mx-auto tabs-scroll"></div>
   </nav>
 
-  <!-- Kandungan Utama -->
   <main class="max-w-5xl w-full mx-auto px-4 py-5 md:py-7 flex-1">
-    <!-- 0: Profil -->
     <section id="v0" class="space-y-4">
       <div class="panel-card">
         <h2 class="text-xl md:text-2xl font-extrabold">Profil Guru</h2>
@@ -328,7 +315,6 @@
       </div>
     </section>
 
-    <!-- 1: DSKP -->
     <section id="v1" class="space-y-4 hidden">
       <div class="panel-card">
         <h2 class="text-xl md:text-2xl font-extrabold">DSKP &amp; DK</h2>
@@ -337,7 +323,6 @@
       <div id="dskpList" class="grid md:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- 2: RPT -->
     <section id="v2" class="space-y-4 hidden">
       <div class="panel-card">
         <h2 class="text-xl md:text-2xl font-extrabold">RPT 2027</h2>
@@ -346,7 +331,6 @@
       <div id="rptList" class="grid md:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- 3: RPH -->
     <section id="v3" class="panel-card space-y-4 hidden">
       <h2 class="text-xl md:text-2xl font-extrabold">RPH Bahasa Melayu Tahun 3</h2>
       <div class="grid sm:grid-cols-3 gap-3">
@@ -364,7 +348,6 @@
       </div>
     </section>
 
-    <!-- 4: Kehadiran -->
     <section id="v4" class="space-y-4 hidden">
       <div class="tabs flex gap-2 overflow-x-auto"></div>
       <div class="grid lg:grid-cols-5 gap-4 items-start">
@@ -392,7 +375,6 @@
       </details>
     </section>
 
-    <!-- 5: PBD -->
     <section id="v5" class="panel-card space-y-4 hidden">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="tabs flex gap-2 overflow-x-auto"></div>
@@ -422,14 +404,15 @@
       <div id="cols" class="flex flex-wrap gap-1.5"></div>
     </section>
 
-    <!-- 6: Tetapan -->
     <section id="v6" class="panel-card space-y-3 max-w-2xl hidden">
       <h2 class="text-xl font-extrabold">Tetapan Apps Script</h2>
       <div><label>Web App URL</label><input id="url" type="url"></div>
       <div><label>Kunci Rahsia</label><input id="key" type="password" placeholder="aziman2027"></div>
       <div class="flex flex-wrap gap-2">
+        <button class="btn-pri" type="button" onclick="saveSettings()">Simpan Tetapan</button>
         <button class="btn-sec" type="button" onclick="resetURL()">Reset ke URL Lalai</button>
       </div>
+      <p id="cfg_status" class="text-xs opacity-85"></p>
     </section>
   </main>
 
@@ -631,20 +614,42 @@ function printPBD(){buildPrint();window.print()}
 window.addEventListener('beforeprint',buildPrint);
 
 async function send(type,rows){
-  const url=$('url').value.trim();
+  const url=$('url').value.trim()||DEFAULT_GAS_URL;
+  const secret=$('key').value.trim();
   if(!url.startsWith('https://script.google.com/'))return toast('Tiada Web App URL');
   if(!rows.length)return toast('Tiada rekod');
-  try{await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:$('key').value,type,rows})});toast('Dihantar ke Sheet')}catch{toast('Gagal hantar')}
+  set('url',url);set('key',secret);
+  try{
+    await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({key:secret,type,rows})});
+    toast('Dihantar ke Sheet (semak tab '+type+')');
+  }catch{toast('Gagal hantar')}
+}
+
+function updateCfgStatus(){
+  const hasKey=!!$('key').value.trim();
+  $('cfg_status').textContent=hasKey?'Kunci rahsia tersimpan dalam pelayar ini.':'Kunci rahsia belum diisi.';
 }
 $('url').value=get('url',DEFAULT_GAS_URL)||DEFAULT_GAS_URL;
-$('url').onchange=()=>set('url',$('url').value.trim()||DEFAULT_GAS_URL);
-$('key').value=get('key','');$('key').onchange=()=>set('key',$('key').value.trim());
-function resetURL(){localStorage.removeItem('az27_url');$('url').value=DEFAULT_GAS_URL;toast('URL lalai dipulihkan')}
+$('key').value=get('key','');
+$('url').addEventListener('input',()=>set('url',$('url').value.trim()||DEFAULT_GAS_URL));
+$('key').addEventListener('input',()=>{set('key',$('key').value.trim());updateCfgStatus()});
+function saveSettings(){
+  const u=$('url').value.trim()||DEFAULT_GAS_URL;
+  const k=$('key').value.trim();
+  set('url',u);set('key',k);updateCfgStatus();
+  toast('Tetapan disimpan');
+}
+function resetURL(){
+  localStorage.removeItem('az27_url');
+  $('url').value=DEFAULT_GAS_URL;
+  updateCfgStatus();
+  toast('URL lalai dipulihkan');
+}
 
 function render(){tabs();renderAtt();renderPBD()}
 $('a_date').value=$('p_date').value=today;
 $('a_date').onchange=renderAtt;$('p_date').onchange=$('p_sp').oninput=renderPBD;
-go(0);loadRPH();render();
+go(0);loadRPH();updateCfgStatus();render();
 </script>
 </body>
 </html>
