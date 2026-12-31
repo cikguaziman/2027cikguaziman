@@ -26,7 +26,6 @@
     overflow-x:hidden;
   }
 
-  /* Header putih atas — penuh di phone & laptop */
   .top-head{
     background:#fff;
     color:#0f172a;
@@ -36,7 +35,6 @@
     z-index:30;
   }
 
-  /* Hero Karousel 3D macam video */
   .hero{
     position:relative;
     height:260px;
@@ -88,42 +86,16 @@
   .hero-card .icon{font-size:48px;line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18))}
   .hero-card .label{font-size:15px;letter-spacing:-.01em}
 
-  .hero-card.pos-center{
-    transform:translateX(0) scale(1.04) translateZ(20px);
-    opacity:1;
-    z-index:10;
-    filter:none;
-  }
-  .hero-card.pos-left{
-    transform:translateX(-118%) scale(.82) rotateY(14deg);
-    opacity:.72;
-    z-index:6;
-    filter:saturate(.85);
-  }
-  .hero-card.pos-right{
-    transform:translateX(118%) scale(.82) rotateY(-14deg);
-    opacity:.72;
-    z-index:6;
-    filter:saturate(.85);
-  }
-  .hero-card.pos-far-left{
-    transform:translateX(-210%) scale(.65);
-    opacity:0;
-    z-index:1;
-    pointer-events:none;
-  }
-  .hero-card.pos-far-right{
-    transform:translateX(210%) scale(.65);
-    opacity:0;
-    z-index:1;
-    pointer-events:none;
-  }
+  .hero-card.pos-center{transform:translateX(0) scale(1.04) translateZ(20px);opacity:1;z-index:10;filter:none}
+  .hero-card.pos-left{transform:translateX(-118%) scale(.82) rotateY(14deg);opacity:.72;z-index:6;filter:saturate(.85)}
+  .hero-card.pos-right{transform:translateX(118%) scale(.82) rotateY(-14deg);opacity:.72;z-index:6;filter:saturate(.85)}
+  .hero-card.pos-far-left{transform:translateX(-210%) scale(.65);opacity:0;z-index:1;pointer-events:none}
+  .hero-card.pos-far-right{transform:translateX(210%) scale(.65);opacity:0;z-index:1;pointer-events:none}
   @media (min-width:768px){
     .hero-card.pos-left{transform:translateX(-138%) scale(.86) rotateY(12deg)}
     .hero-card.pos-right{transform:translateX(138%) scale(.86) rotateY(-12deg)}
   }
 
-  /* Gambar cut-out Cikgu di tengah atas kad Profil */
   .cutout-wrap{
     position:absolute;
     bottom:0;
@@ -142,7 +114,6 @@
     transform:translateX(-50%) translateY(36px) scale(.92);
   }
 
-  /* Animasi stiker terapung */
   @keyframes floatA{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(2deg)}}
   @keyframes floatB{0%,100%{transform:translateY(0) rotate(4deg)}50%{transform:translateY(-12px) rotate(-3deg)}}
   .float-a{animation:floatA 4.2s ease-in-out infinite}
@@ -160,7 +131,6 @@
     pointer-events:none;
   }
 
-  /* Tab Bar Melintang */
   .tabs-bar{
     background:#fff;
     border-bottom:1px solid rgba(15,23,42,.08);
@@ -198,7 +168,6 @@
     transform:translateY(-1px);
   }
 
-  /* Animasi panel bawah */
   @keyframes panelIn{
     from{opacity:0;transform:translateY(16px)}
     to{opacity:1;transform:translateY(0)}
@@ -306,16 +275,13 @@
   <!-- Hero Banner Karousel 3D -->
   <section class="hero">
     <div class="max-w-5xl mx-auto h-full relative">
-      <!-- Stiker terapung kiri & kanan (lebih banyak ruang di laptop) -->
       <div class="sticker float-a top-6 left-4 md:left-10">📚 DSKP</div>
       <div class="sticker float-b bottom-8 left-6 md:left-16 hidden sm:block">✏️ BM T3</div>
       <div class="sticker float-b top-6 right-4 md:right-10">📝 RPH</div>
       <div class="sticker float-a bottom-8 right-6 md:right-16 hidden sm:block">🏆 PBD</div>
 
-      <!-- Karousel kad -->
       <div class="carousel-stage" id="carousel"></div>
 
-      <!-- Cut-out Cikgu (muncul besar pada tab Profil, meluncur sembunyi pada tab lain) -->
       <div id="cutoutWrap" class="cutout-wrap">
         <img id="avatar" src="./cikgu.png" alt="Cikgu Aziman"
              class="h-full w-auto object-contain object-bottom drop-shadow-2xl"
@@ -329,7 +295,7 @@
     <div id="nav" class="max-w-5xl mx-auto tabs-scroll"></div>
   </nav>
 
-  <!-- Kandungan Utama (Responsif: 1 lajur phone, 2 lajur laptop) -->
+  <!-- Kandungan Utama -->
   <main class="max-w-5xl w-full mx-auto px-4 py-5 md:py-7 flex-1">
     <!-- 0: Profil -->
     <section id="v0" class="space-y-4">
@@ -415,15 +381,30 @@
 
     <!-- 5: PBD -->
     <section id="v5" class="panel-card space-y-4 hidden">
-      <div class="tabs flex gap-2 overflow-x-auto"></div>
-      <div class="grid sm:grid-cols-2 gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="tabs flex gap-2 overflow-x-auto"></div>
+        <span id="p_badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-white/20"></span>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-3 items-end">
         <div><label>Tarikh Penilaian</label><input type="date" id="p_date"></div>
         <div><label>Kod SP</label><input id="p_sp" placeholder="Contoh: 1.1.1"></div>
+        <div class="flex gap-2">
+          <button class="btn-sec w-full" type="button" onclick="quickSP('1.1.1')">1.1.1</button>
+          <button class="btn-sec w-full" type="button" onclick="quickSP('2.1.1')">2.1.1</button>
+        </div>
       </div>
+
+      <div id="p_notice" class="text-xs font-semibold bg-white/15 border border-white/20 rounded-xl px-3 py-2">
+        Senarai nama dipaparkan mengikut kelas. Isi <b>Kod SP</b> di atas untuk aktifkan pilihan TP setiap murid.
+      </div>
+
       <div id="plist" class="grid md:grid-cols-2 gap-x-6 divide-y divide-white/10"></div>
+
       <div class="flex flex-wrap gap-2 pt-2">
         <button class="btn-pri" type="button" onclick="sendPBD()">Hantar PBD ke Sheet</button>
         <button class="btn-sec" type="button" onclick="printPBD()">Cetak A4 Melintang (10 SP)</button>
+        <button class="btn-sec" type="button" onclick="clearCurrentSP()">Kosongkan SP Ini</button>
       </div>
       <div id="cols" class="flex flex-wrap gap-1.5"></div>
     </section>
@@ -455,7 +436,6 @@ async function copy(s){try{await navigator.clipboard.writeText(s)}catch{const a=
 const today=new Date().toLocaleDateString('en-CA');
 const dmy=d=>d?d.split('-').reverse().join('/'):'';
 
-// Tema & data kad karousel (ikut susunan video)
 const THEMES=[
   {name:'Profil', bg:'#163a70', ba:'#dcebf7', bb:'#f4e7d8', icon:'👨‍🏫', grad:'linear-gradient(135deg,#2563eb,#1e3a8a)'},
   {name:'DSKP', bg:'#4c1d95', ba:'#e0e7ff', bb:'#ede9fe', icon:'📘', grad:'linear-gradient(135deg,#7c3aed,#4c1d95)'},
@@ -466,7 +446,6 @@ const THEMES=[
   {name:'Tetapan', bg:'#334155', ba:'#e2e8f0', bb:'#f1f5f9', icon:'⚙️', grad:'linear-gradient(135deg,#64748b,#334155)'}
 ];
 
-// Bina kad karousel sekali sahaja supaya animasi CSS transition berjalan licin
 $('carousel').innerHTML=THEMES.map((t,i)=>`
   <div class="hero-card" style="background:${t.grad}" onclick="go(${i})">
     <div class="icon">${t.icon}</div>
@@ -483,7 +462,6 @@ function go(i){
   document.documentElement.style.setProperty('--banner-a',t.ba);
   document.documentElement.style.setProperty('--banner-b',t.bb);
 
-  // Kemas kini posisi karousel 3D
   const n=THEMES.length;
   heroCards.forEach((el,idx)=>{
     el.className='hero-card';
@@ -495,10 +473,8 @@ function go(i){
     else el.classList.add('pos-far-left');
   });
 
-  // Cut-out guru muncul besar pada tab Profil sahaja supaya tak tutup kad lain
   $('cutoutWrap').classList.toggle('hide-avatar', i!==0);
 
-  // Animasi panel kandungan bawah
   THEMES.forEach((_,j)=>{
     const sec=$('v'+j);
     if(j===i){
@@ -568,16 +544,66 @@ function sendAtt(){const d=day();send('Kehadiran',(names[cls]||[]).map(n=>[$('a_
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const lines=(await f.text()).replace(/^\uFEFF/,'').split(/\r?\n/);$('bulk').value=lines.filter(Boolean).join('\n');e.target.value=''};
 function importNames(){const l=[...new Set($('bulk').value.split('\n').map(s=>s.replace(/^\s*\d+[.)\t ]+/,'').trim().toUpperCase()).filter(Boolean))];if(!l.length)return toast('Tiada nama');names[cls]=l;set('names',names);$('bulk').value='';render()}
 
+// PBD (senarai nama terus terpapar ikut kelas)
 const key=()=>$('p_date').value+'|'+$('p_sp').value.trim();
 const max=()=>cls[0]==='1'?3:6;
+function quickSP(code){$('p_sp').value=code;renderPBD()}
 function renderPBD(){
-  const c=(pbd[cls]||{})[key()]||{},has=$('p_sp').value.trim(),l=names[cls]||[];
-  $('plist').innerHTML=has?l.map((n,i)=>`<div class="py-1.5 flex items-center gap-2"><span class="flex-1 text-xs md:text-sm">${i+1}. ${esc(n)}</span><select class="!w-24 !py-1 !text-xs" onchange="setTP(${i},this.value)"><option value="">-</option>${Array.from({length:max()},(_,j)=>`<option value="${j+1}" ${c[n]==j+1?'selected':''}>TP${j+1}</option>`).join('')}</select></div>`).join(''):'<p class="text-xs opacity-80">Isi kod SP untuk menilai.</p>';
-  $('cols').innerHTML=Object.keys(pbd[cls]||{}).sort().map(k=>{const[d,s]=k.split('|');return `<button type="button" class="btn-sec !py-1 !px-3 !text-xs" data-k="${esc(k)}">${esc(s)} • ${dmy(d)}</button>`}).join('');
-  $('cols').onclick=e=>{const k=e.target.dataset.k;if(!k)return;[$('p_date').value,$('p_sp').value]=k.split('|');renderPBD()};
+  const sp=$('p_sp').value.trim();
+  const c=(pbd[cls]||{})[key()]||{};
+  const l=names[cls]||[];
+  const m=max();
+  $('p_badge').textContent=`${cls} • TP1–TP${m} (${l.length} murid)`;
+  $('p_notice').innerHTML=sp
+    ? `Menilai <b>${esc(sp)}</b> pada <b>${esc(dmy($('p_date').value))}</b> (${Object.keys(c).length}/${l.length} murid bertanda).`
+    : `Senarai nama dipaparkan untuk <b>${esc(cls)}</b>. Isi <b>Kod SP</b> di atas (atau tekan 1.1.1 / 2.1.1) untuk pilih TP.`;
+
+  $('plist').innerHTML=l.length
+    ? l.map((n,i)=>{
+        const val=c[n]||'';
+        return `<div class="py-2 flex items-center gap-2">
+          <span class="flex-1 text-xs md:text-sm font-semibold">${i+1}. ${esc(n)}</span>
+          <select class="!w-24 !py-1.5 !text-xs" ${sp?'':'disabled'} onchange="setTP(${i},this.value)">
+            <option value="">-</option>
+            ${Array.from({length:m},(_,j)=>`<option value="${j+1}" ${val==j+1?'selected':''}>TP${j+1}</option>`).join('')}
+          </select>
+        </div>`;
+      }).join('')
+    : '<p class="text-xs opacity-80 py-2">Belum ada nama murid untuk kelas ini. Sila import di tab Kehadiran.</p>';
+
+  $('cols').innerHTML=Object.keys(pbd[cls]||{}).sort().map(k=>{
+    const[d,s]=k.split('|');
+    return `<button type="button" class="btn-sec !py-1 !px-3 !text-xs" data-k="${esc(k)}">${esc(s)} • ${dmy(d)}</button>`;
+  }).join('');
+  $('cols').onclick=e=>{
+    const k=e.target.dataset.k;
+    if(!k)return;
+    [$('p_date').value,$('p_sp').value]=k.split('|');
+    renderPBD();
+  };
 }
-function setTP(i,v){const c=((pbd[cls]??={})[key()]??={}),n=names[cls][i];v?c[n]=+v:delete c[n];if(!Object.keys(c).length)delete pbd[cls][key()];set('pbd',pbd)}
-function sendPBD(){const c=(pbd[cls]||{})[key()];if(!c)return toast('Pilih TP dahulu');send('PBD',(names[cls]||[]).filter(n=>c[n]).map(n=>[$('p_date').value,cls,$('p_sp').value.trim(),n,'TP'+c[n]]))}
+function setTP(i,v){
+  const sp=$('p_sp').value.trim();
+  if(!sp)return toast('Isi Kod SP dahulu');
+  const c=((pbd[cls]??={})[key()]??={}),n=names[cls][i];
+  v?c[n]=+v:delete c[n];
+  if(!Object.keys(c).length)delete pbd[cls][key()];
+  set('pbd',pbd);
+  renderPBD();
+}
+function clearCurrentSP(){
+  const k=key();
+  if(!pbd[cls]||!pbd[cls][k])return toast('Tiada rekod SP ini untuk dikosongkan');
+  delete pbd[cls][k];
+  set('pbd',pbd);
+  renderPBD();
+  toast('Rekod SP dikosongkan');
+}
+function sendPBD(){
+  const c=(pbd[cls]||{})[key()];
+  if(!c||!Object.keys(c).length)return toast('Pilih sekurang-kurangnya satu TP dahulu');
+  send('PBD',(names[cls]||[]).filter(n=>c[n]).map(n=>[$('p_date').value,cls,$('p_sp').value.trim(),n,'TP'+c[n]]));
+}
 function buildPrint(){
   const data=pbd[cls]||{},keys=Object.keys(data).sort(),pages=Math.max(1,Math.ceil(keys.length/10)),l=names[cls]||[];
   let h='';
