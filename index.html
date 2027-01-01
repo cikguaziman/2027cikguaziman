@@ -379,11 +379,34 @@ body::after{inset:0;background:
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Cikgu Aziman 2027">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
+
+<style id="intro-splash-style">
+  #introSplash{
+    position:fixed;inset:0;z-index:9999;background:#050814;
+    display:flex;align-items:center;justify-content:center;
+    opacity:1;transition:opacity .35s ease;
+  }
+  #introSplash.is-hidden{opacity:0;pointer-events:none;}
+  #introVideo{width:100%;height:100%;object-fit:cover;}
+  #skipIntroBtn{
+    position:fixed;top:max(16px,env(safe-area-inset-top));right:16px;z-index:10000;
+    border:1px solid rgba(255,255,255,.35);background:rgba(15,23,42,.75);
+    color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;
+    cursor:pointer;backdrop-filter:blur(8px);
+  }
+</style>
 </head>
 <body>
+<div id="introSplash" aria-hidden="true">
+  <video id="introVideo" autoplay muted playsinline preload="auto">
+    <source src="./intro-2027.mp4" type="video/mp4">
+  </video>
+  <button id="skipIntroBtn" type="button">Langkau</button>
+</div>
+
 <div id="app" class="min-h-screen flex flex-col">
 
   <header class="top-head">
@@ -1219,6 +1242,34 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+</script>
+
+<script>
+(function(){
+  const KEY='az27_intro_seen_v1';
+  const splash=document.getElementById('introSplash');
+  const video=document.getElementById('introVideo');
+  const skip=document.getElementById('skipIntroBtn');
+  if(!splash||!video)return;
+  let done=false,timer=null;
+  function closeSplash(){
+    if(done)return;
+    done=true;
+    if(timer)clearTimeout(timer);
+    try{sessionStorage.setItem(KEY,'1');}catch(e){}
+    splash.classList.add('is-hidden');
+    setTimeout(()=>{if(splash.parentNode)splash.remove();},400);
+  }
+  let seen=false;
+  try{seen=sessionStorage.getItem(KEY)==='1';}catch(e){}
+  if(seen){splash.remove();return;}
+  if(skip)skip.addEventListener('click',closeSplash);
+  video.addEventListener('ended',closeSplash);
+  video.addEventListener('error',closeSplash);
+  const p=video.play();
+  if(p&&typeof p.catch==='function'){p.catch(()=>setTimeout(closeSplash,1200));}
+  timer=setTimeout(closeSplash,4800);
+})();
 </script>
 </body>
 </html>
