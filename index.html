@@ -692,13 +692,17 @@ function updateDayLabel(){
   $('r_hari').value=dayName(d);
 }
 function syncRPHPresets(){
+  const el=$('r_preset');
+  if(!el) return;
   const sub=$('r_sub').value;
   const list=RPH_PRESETS[sub]||[];
-  $('r_preset').innerHTML='<option value="">-- Pilih SK & SP --</option>'+list.map((p,i)=>`<option value="${i}">${esc(p.label)}</option>`).join('');
+  el.innerHTML='<option value="">-- Pilih SK & SP --</option>'+list.map((p,i)=>`<option value="${i}">${esc(p.label)}</option>`).join('');
 }
 function applyPreset(){
+  const el=$('r_preset');
+  if(!el) return;
   const sub=$('r_sub').value;
-  const idx=$('r_preset').value;
+  const idx=el.value;
   if(idx==='')return;
   const p=(RPH_PRESETS[sub]||[])[+idx];
   if(!p)return;
@@ -1122,7 +1126,7 @@ function applySelectedSKSP(){
 2. Langkah 1: Penerangan SK & SP (${spText}).
 3. Langkah 2: Latihan berpandu & perbincangan kumpulan (${clsR}).
 4. Penutup: Rumusan PdP (${hari}, ${dmy(tarikh)})${gj!=='Tiada'?' • Gabung jalin: '+gj:''}.`;
-  renderTajukChips(sub=$('r_sub').value);
+  renderTajukChips($('r_sub').value);
   $('r_ref').value=`__ / ${total} murid mencapai objektif pada hari ${hari} (${dmy(tarikh)}).`;
   toast('SK & SP tunggal dimuatkan');
 }
