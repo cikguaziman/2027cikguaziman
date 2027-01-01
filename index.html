@@ -8,28 +8,35 @@
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
   :root{
-    --theme:#163a70;
-    --theme-dark:#0f284e;
-    --banner-a:#dcebf7;
-    --banner-b:#f4e7d8;
+    --theme:#0071e3;
+    --theme-dark:#005bb5;
+    --glass-bg:rgba(255,255,255,0.72);
+    --glass-border:rgba(255,255,255,0.65);
+    --ink:#1d1d1f;
+    --muted:#6e6e73;
     --ease:cubic-bezier(.22,1,.36,1);
   }
   *{box-sizing:border-box}
   body{
     margin:0;
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif;
-    background:var(--theme);
-    color:#fff;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(0,113,227,0.16), transparent 42%),
+      radial-gradient(circle at 88% 18%, rgba(120,119,198,0.15), transparent 45%),
+      radial-gradient(circle at 50% 95%, rgba(52,199,89,0.10), transparent 50%),
+      #f5f5f7;
+    color:var(--ink);
     min-height:100vh;
-    transition:background .55s var(--ease);
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
   }
 
   .top-head{
-    background:#fff;
-    color:#0f172a;
-    border-bottom:1px solid rgba(15,23,42,.08);
+    background:rgba(255,255,255,0.78);
+    backdrop-filter:saturate(180%) blur(22px);
+    -webkit-backdrop-filter:saturate(180%) blur(22px);
+    color:var(--ink);
+    border-bottom:1px solid rgba(0,0,0,0.06);
     position:sticky;
     top:0;
     z-index:30;
@@ -37,16 +44,16 @@
 
   .hero{
     position:relative;
-    height:260px;
+    height:230px;
     overflow:hidden;
     background:
-      radial-gradient(circle at 18% 25%, rgba(59,130,246,.22), transparent 45%),
-      radial-gradient(circle at 85% 30%, rgba(245,158,11,.22), transparent 45%),
-      linear-gradient(135deg, var(--banner-a), var(--banner-b));
-    transition:background .55s var(--ease);
+      radial-gradient(circle at 20% 30%, rgba(0,113,227,0.14), transparent 48%),
+      radial-gradient(circle at 82% 35%, rgba(175,82,222,0.12), transparent 48%),
+      linear-gradient(180deg, rgba(255,255,255,0.65), rgba(245,245,247,0.85));
+    border-bottom:1px solid rgba(0,0,0,0.05);
   }
   @media (min-width:768px){
-    .hero{height:300px}
+    .hero{height:265px}
   }
 
   .carousel-stage{
@@ -61,39 +68,39 @@
 
   .hero-card{
     position:absolute;
-    width:165px;
-    height:185px;
-    border-radius:26px;
+    width:155px;
+    height:172px;
+    border-radius:28px;
     display:flex;
     flex-direction:column;
     align-items:center;
     justify-content:center;
     gap:10px;
     color:#fff;
-    font-weight:800;
+    font-weight:700;
     text-align:center;
     padding:14px;
-    box-shadow:0 22px 45px rgba(15,23,42,.24);
-    border:1px solid rgba(255,255,255,.35);
-    backdrop-filter:blur(8px);
+    box-shadow:0 20px 42px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.45);
+    border:1px solid rgba(255,255,255,0.45);
+    backdrop-filter:blur(16px);
     transition:transform .58s var(--ease), opacity .45s var(--ease), filter .45s var(--ease);
     user-select:none;
     cursor:pointer;
   }
   @media (min-width:768px){
-    .hero-card{width:205px;height:215px}
+    .hero-card{width:196px;height:202px}
   }
-  .hero-card .icon{font-size:48px;line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18))}
-  .hero-card .label{font-size:15px;letter-spacing:-.01em}
+  .hero-card .icon{font-size:44px;line-height:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.14))}
+  .hero-card .label{font-size:14px;letter-spacing:-0.01em}
 
-  .hero-card.pos-center{transform:translateX(0) scale(1.04) translateZ(20px);opacity:1;z-index:10;filter:none}
-  .hero-card.pos-left{transform:translateX(-118%) scale(.82) rotateY(14deg);opacity:.72;z-index:6;filter:saturate(.85)}
-  .hero-card.pos-right{transform:translateX(118%) scale(.82) rotateY(-14deg);opacity:.72;z-index:6;filter:saturate(.85)}
+  .hero-card.pos-center{transform:translateX(0) scale(1.03) translateZ(20px);opacity:1;z-index:10;filter:none}
+  .hero-card.pos-left{transform:translateX(-118%) scale(.82) rotateY(12deg);opacity:.68;z-index:6;filter:saturate(.85)}
+  .hero-card.pos-right{transform:translateX(118%) scale(.82) rotateY(-12deg);opacity:.68;z-index:6;filter:saturate(.85)}
   .hero-card.pos-far-left{transform:translateX(-210%) scale(.65);opacity:0;z-index:1;pointer-events:none}
   .hero-card.pos-far-right{transform:translateX(210%) scale(.65);opacity:0;z-index:1;pointer-events:none}
   @media (min-width:768px){
-    .hero-card.pos-left{transform:translateX(-138%) scale(.86) rotateY(12deg)}
-    .hero-card.pos-right{transform:translateX(138%) scale(.86) rotateY(-12deg)}
+    .hero-card.pos-left{transform:translateX(-138%) scale(.86) rotateY(10deg)}
+    .hero-card.pos-right{transform:translateX(138%) scale(.86) rotateY(-10deg)}
   }
 
   .cutout-wrap{
@@ -101,39 +108,44 @@
     bottom:0;
     left:50%;
     transform:translateX(-50%);
-    height:235px;
+    height:215px;
     z-index:15;
     pointer-events:none;
     transition:transform .55s var(--ease), opacity .45s var(--ease);
   }
   @media (min-width:768px){
-    .cutout-wrap{height:275px}
+    .cutout-wrap{height:252px}
   }
   .cutout-wrap.hide-avatar{
     opacity:0;
     transform:translateX(-50%) translateY(36px) scale(.92);
   }
 
-  @keyframes floatA{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(2deg)}}
-  @keyframes floatB{0%,100%{transform:translateY(0) rotate(4deg)}50%{transform:translateY(-12px) rotate(-3deg)}}
-  .float-a{animation:floatA 4.2s ease-in-out infinite}
-  .float-b{animation:floatB 5s ease-in-out infinite}
+  @keyframes floatA{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+  @keyframes floatB{0%,100%{transform:translateY(0) rotate(3deg)}50%{transform:translateY(-10px) rotate(-2deg)}}
+  .float-a{animation:floatA 4.6s ease-in-out infinite}
+  .float-b{animation:floatB 5.4s ease-in-out infinite}
   .sticker{
     position:absolute;
-    background:rgba(255,255,255,.88);
-    color:#0f172a;
-    border-radius:16px;
-    padding:8px 11px;
-    font-size:12px;
-    font-weight:800;
-    box-shadow:0 10px 24px rgba(15,23,42,.12);
+    background:rgba(255,255,255,0.78);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    color:var(--ink);
+    border:1px solid rgba(255,255,255,0.8);
+    border-radius:999px;
+    padding:6px 12px;
+    font-size:11.5px;
+    font-weight:700;
+    box-shadow:0 8px 24px rgba(0,0,0,0.06);
     z-index:5;
     pointer-events:none;
   }
 
   .tabs-bar{
-    background:#fff;
-    border-bottom:1px solid rgba(15,23,42,.08);
+    background:rgba(255,255,255,0.76);
+    backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid rgba(0,0,0,0.06);
     position:sticky;
     top:64px;
     z-index:25;
@@ -150,116 +162,127 @@
     .tabs-scroll{justify-content:center}
   }
   .tab-btn{
-    padding:7px 15px;
+    padding:7px 16px;
     border-radius:999px;
     font-size:13px;
-    font-weight:700;
+    font-weight:600;
     white-space:nowrap;
-    color:#334155;
-    background:#f1f5f9;
+    color:#424245;
+    background:rgba(0,0,0,0.045);
     border:0;
     cursor:pointer;
-    transition:all .28s var(--ease);
+    transition:all .26s var(--ease);
   }
+  .tab-btn:hover{background:rgba(0,0,0,0.08)}
   .tab-btn.active{
     background:var(--theme);
     color:#fff;
-    box-shadow:0 6px 16px rgba(15,23,42,.2);
-    transform:translateY(-1px);
+    box-shadow:0 6px 16px rgba(0,113,227,0.24);
   }
 
   @keyframes panelIn{
-    from{opacity:0;transform:translateY(16px)}
+    from{opacity:0;transform:translateY(12px)}
     to{opacity:1;transform:translateY(0)}
   }
-  .panel-anim{animation:panelIn .42s var(--ease) both}
+  .panel-anim{animation:panelIn .38s var(--ease) both}
 
   .panel-card{
-    background:rgba(255,255,255,.14);
-    border:1px solid rgba(255,255,255,.22);
-    border-radius:20px;
-    padding:16px;
-    backdrop-filter:blur(10px);
+    background:var(--glass-bg);
+    border:1px solid var(--glass-border);
+    border-radius:24px;
+    padding:18px;
+    backdrop-filter:saturate(180%) blur(24px);
+    -webkit-backdrop-filter:saturate(180%) blur(24px);
+    box-shadow:0 12px 32px rgba(0,0,0,0.05);
+    color:var(--ink);
   }
   .row-card{
-    background:rgba(255,255,255,.12);
-    border:1px solid rgba(255,255,255,.18);
-    border-radius:16px;
-    padding:13px 15px;
+    background:rgba(255,255,255,0.66);
+    border:1px solid rgba(255,255,255,0.75);
+    border-radius:18px;
+    padding:13px 16px;
     display:flex;
     align-items:center;
     justify-content:space-between;
     gap:12px;
+    color:var(--ink);
     transition:transform .2s var(--ease), background .2s ease;
   }
-  .row-card:hover{background:rgba(255,255,255,.19);transform:translateY(-2px)}
+  .row-card:hover{background:rgba(255,255,255,0.92);transform:translateY(-1px)}
   .btn-open{
     background:#fff;
-    color:#0f172a;
-    border-radius:11px;
+    color:var(--ink);
+    border:1px solid rgba(0,0,0,0.08);
+    border-radius:999px;
     padding:7px 14px;
     font-size:12.5px;
-    font-weight:800;
+    font-weight:700;
     display:inline-flex;
     align-items:center;
     gap:6px;
     white-space:nowrap;
-    box-shadow:0 5px 14px rgba(0,0,0,.15);
-    transition:transform .18s var(--ease);
+    box-shadow:0 4px 12px rgba(0,0,0,0.05);
   }
-  .btn-open:hover{transform:scale(1.04)}
   .btn-pri{
-    background:#fff;
-    color:#0f172a;
+    background:var(--theme);
+    color:#fff;
     border-radius:999px;
     padding:9px 18px;
     font-size:13px;
-    font-weight:800;
+    font-weight:700;
     border:0;
     cursor:pointer;
+    box-shadow:0 6px 16px rgba(0,113,227,0.22);
   }
+  .btn-pri:hover{background:var(--theme-dark)}
   .btn-sec{
-    background:rgba(255,255,255,.18);
-    color:#fff;
-    border:1px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,0.75);
+    color:var(--ink);
+    border:1px solid rgba(0,0,0,0.1);
     border-radius:999px;
     padding:9px 16px;
     font-size:13px;
-    font-weight:700;
+    font-weight:600;
     cursor:pointer;
   }
+  .btn-sec:hover{background:#fff}
   .chip-rec{
-    background:rgba(255,255,255,.18);
-    color:#fff;
-    border:1px solid rgba(255,255,255,.3);
+    background:rgba(255,255,255,0.72);
+    color:var(--ink);
+    border:1px solid rgba(0,0,0,0.08);
     border-radius:999px;
     padding:6px 12px;
     font-size:12px;
-    font-weight:700;
+    font-weight:600;
     cursor:pointer;
     transition:all .18s var(--ease);
   }
   .chip-rec.active{
-    background:#fff;
-    color:#0f172a;
-    border-color:#fff;
-    box-shadow:0 6px 14px rgba(0,0,0,.18);
+    background:var(--theme);
+    color:#fff;
+    border-color:var(--theme);
   }
 
   input,select,textarea{
-    background:#ffffff !important;
-    color:#0f172a !important;
-    border:1px solid rgba(15,23,42,.15) !important;
-    border-radius:12px;
+    background:rgba(255,255,255,0.88) !important;
+    color:var(--ink) !important;
+    border:1px solid rgba(0,0,0,0.1) !important;
+    border-radius:14px;
     padding:9px 12px;
     width:100%;
     font-size:13.5px;
-    font-weight:600;
+    font-weight:500;
     color-scheme:light;
+    backdrop-filter:blur(10px);
   }
-  input::placeholder,textarea::placeholder{color:#64748b !important;font-weight:500}
-  select option{background:#ffffff !important;color:#0f172a !important;font-weight:600}
-  label{font-size:12px;font-weight:700;opacity:.92;display:block;margin-bottom:4px}
+  input:focus,select:focus,textarea:focus{
+    outline:none;
+    border-color:var(--theme) !important;
+    box-shadow:0 0 0 3px rgba(0,113,227,0.16);
+  }
+  input::placeholder,textarea::placeholder{color:#86868b !important;font-weight:400}
+  select option{background:#ffffff !important;color:#1d1d1f !important}
+  label{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
 
   #print{display:none}
   @media print{
@@ -387,7 +410,7 @@
         <div class="grid sm:grid-cols-2 gap-3">
           <div>
             <label>Tajuk PdPc (Wajib — Membezakan Setiap RPH)</label>
-            <input id="r_tajuk_in" placeholder="Contoh: Pergi ke Pasar / Operasi Tambah Hingga 10" oninput="$('r_tajuk').value=this.value">
+            <input id="r_tajuk_in" placeholder="Contoh: Pergi ke Pasar / Operasi Tambah Hingga 10" oninput="syncTajukFromInput()">
           </div>
           <div>
             <label>Cadangan Tajuk Ringkas (Klik untuk isi)</label>
@@ -414,7 +437,7 @@
             </select>
           </div>
         </div>
-        <div id="rph_master_status" class="text-xs font-semibold bg-white/15 border border-white/20 rounded-xl px-3 py-2">Menyambung ke Master_RPH...</div>
+        <div id="rph_master_status" class="text-xs font-semibold bg-white/60 border border-black/10 text-[#1d1d1f] rounded-xl px-3 py-2">Menyambung ke Master_RPH...</div>
 
         <div class="flex flex-wrap gap-2">
           <button class="btn-pri" type="button" onclick="generateRPH()">⚡ Jana RPH Lengkap</button>
@@ -449,7 +472,7 @@
         </div>
         <div class="panel-card space-y-3 lg:col-span-3">
           <div><label>Tarikh Kehadiran</label><input type="date" id="a_date"></div>
-          <div id="alist" class="divide-y divide-white/15"></div>
+          <div id="alist" class="divide-y divide-black/10"></div>
           <button class="btn-pri w-full sm:w-auto" type="button" onclick="sendAtt()">Hantar Kehadiran ke Sheet</button>
         </div>
       </div>
@@ -466,7 +489,7 @@
     <section id="v5" class="panel-card space-y-4 hidden">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="tabs flex gap-2 overflow-x-auto"></div>
-        <span id="p_badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-white/20"></span>
+        <span id="p_badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-black/5 text-[#1d1d1f]"></span>
       </div>
 
       <div class="grid sm:grid-cols-4 gap-3 items-end">
@@ -485,14 +508,14 @@
         </div>
       </div>
 
-      <div id="p_notice" class="text-xs font-semibold bg-white/15 border border-white/20 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2"></div>
+      <div id="p_notice" class="text-xs font-semibold bg-white/60 border border-black/10 text-[#1d1d1f] rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2"></div>
 
       <div id="rec_wrap" class="space-y-1.5">
         <div class="text-[11px] font-bold opacity-85">Rekod Tersimpan (klik tarikh/SP untuk semak &amp; edit semula):</div>
         <div id="cols" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <div id="plist" class="grid md:grid-cols-2 gap-x-6 divide-y divide-white/10"></div>
+      <div id="plist" class="grid md:grid-cols-2 gap-x-6 divide-y divide-black/10"></div>
 
       <div class="flex flex-wrap gap-2 pt-2">
         <button class="btn-pri" type="button" onclick="sendPBD()">Hantar PBD ke Sheet</button>
@@ -513,7 +536,7 @@
     </section>
   </main>
 
-  <footer class="max-w-5xl w-full mx-auto px-4 py-5 text-center text-xs opacity-80 border-t border-white/15">
+  <footer class="max-w-5xl w-full mx-auto px-4 py-5 text-center text-xs opacity-80 border-t border-black/10 text-[#6e6e73]">
     Cikgu Aziman • Laman PdP Individu Guru • SK Taman Kota Kulai 2027
   </footer>
 </div>
@@ -535,13 +558,13 @@ const DAYS=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
 function dayName(d){if(!d)return '';const dt=new Date(d+'T00:00:00');return isNaN(dt)?'':DAYS[dt.getDay()]}
 
 const THEMES=[
-  {name:'Profil', bg:'#163a70', ba:'#dcebf7', bb:'#f4e7d8', icon:'👨‍🏫', grad:'linear-gradient(135deg,#2563eb,#1e3a8a)'},
-  {name:'DSKP', bg:'#4c1d95', ba:'#e0e7ff', bb:'#ede9fe', icon:'📘', grad:'linear-gradient(135deg,#7c3aed,#4c1d95)'},
-  {name:'RPT', bg:'#0f766e', ba:'#ccfbf1', bb:'#e0f2fe', icon:'📅', grad:'linear-gradient(135deg,#14b8a6,#0f766e)'},
-  {name:'RPH', bg:'#9a3412', ba:'#ffedd5', bb:'#fef3c7', icon:'📝', grad:'linear-gradient(135deg,#f97316,#9a3412)'},
-  {name:'Kehadiran', bg:'#1e3a8a', ba:'#dbeafe', bb:'#dcfce7', icon:'✅', grad:'linear-gradient(135deg,#3b82f6,#1e3a8a)'},
-  {name:'PBD', bg:'#881337', ba:'#ffe4e6', bb:'#fae8ff', icon:'📊', grad:'linear-gradient(135deg,#e11d48,#881337)'},
-  {name:'Tetapan', bg:'#334155', ba:'#e2e8f0', bb:'#f1f5f9', icon:'⚙️', grad:'linear-gradient(135deg,#64748b,#334155)'}
+  {name:'Profil', bg:'#0071e3', ba:'#dcebf7', bb:'#f4e7d8', icon:'👨‍🏫', grad:'linear-gradient(145deg,#2997ff,#0071e3)'},
+  {name:'DSKP', bg:'#5e5ce6', ba:'#e0e7ff', bb:'#ede9fe', icon:'📘', grad:'linear-gradient(145deg,#7d7aff,#5e5ce6)'},
+  {name:'RPT', bg:'#0a84ff', ba:'#ccfbf1', bb:'#e0f2fe', icon:'📅', grad:'linear-gradient(145deg,#30d158,#0a84ff)'},
+  {name:'RPH', bg:'#ff9f0a', ba:'#ffedd5', bb:'#fef3c7', icon:'📝', grad:'linear-gradient(145deg,#ff9f0a,#ff6b00)'},
+  {name:'Kehadiran', bg:'#30d158', ba:'#dbeafe', bb:'#dcfce7', icon:'✅', grad:'linear-gradient(145deg,#34c759,#007aff)'},
+  {name:'PBD', bg:'#ff375f', ba:'#ffe4e6', bb:'#fae8ff', icon:'📊', grad:'linear-gradient(145deg,#ff375f,#bf5af2)'},
+  {name:'Tetapan', bg:'#636366', ba:'#e2e8f0', bb:'#f1f5f9', icon:'⚙️', grad:'linear-gradient(145deg,#8e8e93,#48484a)'}
 ];
 
 $('carousel').innerHTML=THEMES.map((t,i)=>`
@@ -791,7 +814,7 @@ function renderPBD(){
 
   $('p_badge').textContent=`${cls} • ${sub} • TP1–TP${m} (${l.length} murid)`;
   $('p_notice').innerHTML=sp
-    ? `<span>Menilai <b>${esc(sub)}</b> • <b>${esc(sp)}</b> pada <b>${esc(dmy(dVal))}</b> (${cnt}/${l.length} murid bertanda).</span><span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px]">${cnt?'✓ Auto-simpan aktif':'Belum ada TP'}</span>`
+    ? `<span>Menilai <b>${esc(sub)}</b> • <b>${esc(sp)}</b> pada <b>${esc(dmy(dVal))}</b> (${cnt}/${l.length} murid bertanda).</span><span class="px-2 py-0.5 rounded-full bg-black/5 text-[#1d1d1f] text-[11px]">${cnt?'✓ Auto-simpan aktif':'Belum ada TP'}</span>`
     : `<span>Senarai nama dipaparkan untuk <b>${esc(cls)}</b>. Pilih <b>Subjek</b>, <b>Tarikh</b> &amp; isi <b>Kod SP</b> untuk mula tanda TP.</span>`;
 
   $('plist').innerHTML=l.length
@@ -1006,6 +1029,10 @@ function pickTajuk(t){
   applySelectedSKSP();
 }
 
+function syncTajukFromInput(){
+  const el=$('r_tajuk');
+  if(el) el.value=$('r_tajuk_in').value;
+}
 function onSPPickChange(){
   applySelectedSKSP();
 }
