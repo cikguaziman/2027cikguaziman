@@ -437,7 +437,10 @@
             </select>
           </div>
         </div>
-        <div id="rph_master_status" class="text-xs font-semibold bg-white/60 border border-black/10 text-[#1d1d1f] rounded-xl px-3 py-2">Menyambung ke Master_RPH...</div>
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <div id="rph_master_status" class="text-xs font-semibold bg-white/60 border border-black/10 text-[#1d1d1f] rounded-xl px-3 py-2 flex-1">Menyambung ke Master_RPH...</div>
+          <button class="btn-sec !py-2 !px-3.5 !text-xs shrink-0" type="button" onclick="loadMasterRPH(true)">↻ Refresh SK</button>
+        </div>
 
         <div class="flex flex-wrap gap-2">
           <button class="btn-pri" type="button" onclick="generateRPH()">⚡ Jana RPH Lengkap</button>
@@ -939,18 +942,47 @@ function normSubjek(val){
   return s;
 }
 
-async function loadMasterRPH(){
+const MASTER_RPH_CACHE_KEY='az27_master_rph_v1';
+const MASTER_RPH_CACHE_MS=24*60*60*1000;
+
+async function loadMasterRPH(force=false){
   const st=$('rph_master_status');
+  if(!force){
+    try{
+      const cached=JSON.parse(localStorage.getItem(MASTER_RPH_CACHE_KEY)||'null');
+      if(cached && Array.isArray(cached.rows) && cached.rows.length){
+        MASTER_RPH_ROWS=cached.rows;
+        MASTER_RPH_LOADED=true;
+        buildCatalog();
+        const ageMin=Math.round((Date.now()-(cached.ts||0))/60000);
+        if(st) st.textContent=`✓ SK sedia (cache • ${MASTER_RPH_ROWS.length} rekod • ${ageMin}m lalu)`;
+        if(Date.now()-(cached.ts||0)<MASTER_RPH_CACHE_MS) return;
+      }
+    }catch{}
+  }
+
+  if(st && !MASTER_RPH_LOADED) st.textContent='Menyambung ke Master_RPH...';
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),8000);
+
   try{
-    const res=await fetch(MASTER_RPH_URL);
+    const res=await fetch(MASTER_RPH_URL,{signal:ctrl.signal});
     const json=await res.json();
-    MASTER_RPH_ROWS=Array.isArray(json)?json:[];
-    MASTER_RPH_LOADED=true;
-    if(st) st.textContent=`✓ Master_RPH sedia: ${MASTER_RPH_ROWS.length} rekod`;
-    buildCatalog();
+    clearTimeout(timer);
+    if(Array.isArray(json) && json.length){
+      MASTER_RPH_ROWS=json;
+      MASTER_RPH_LOADED=true;
+      try{localStorage.setItem(MASTER_RPH_CACHE_KEY,JSON.stringify({ts:Date.now(),rows:json}));}catch{}
+      buildCatalog();
+      if(st) st.textContent=`✓ Master_RPH dikemas kini: ${MASTER_RPH_ROWS.length} rekod`;
+    }
   }catch(err){
-    if(st) st.textContent='! Gagal muat Master_RPH (guna preset lalai)';
-    if($('r_master')) $('r_master').innerHTML='<option value="">Tiada sambungan Master_RPH</option>';
+    clearTimeout(timer);
+    if(!MASTER_RPH_LOADED){
+      if(st) st.textContent='! Sambungan lambat — tekan Refresh SK atau guna preset lalai';
+      const skSel=$('r_sk_pick');
+      if(skSel) skSel.innerHTML='<option value="">Gagal muat (tekan Refresh SK)</option>';
+    }
   }
 }
 
