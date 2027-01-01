@@ -316,6 +316,64 @@
     tr{break-inside:avoid}
   }
 </style>
+<style id="premium-dark">
+@media screen{
+:root{color-scheme:dark}
+body{background:#000;color:#f5f5f7;letter-spacing:-.006em}
+#app .top-head{background:rgba(0,0,0,.72);border-color:rgba(255,255,255,.1);color:#f5f5f7}
+#app .top-head .text-slate-500{color:#a1a1a6}
+#app .top-head .rounded-full{background:rgba(255,255,255,.1);color:#f5f5f7}
+#app .hero{height:440px;border:0;background:radial-gradient(ellipse 60% 55% at 50% 85%,color-mix(in srgb,var(--theme) 38%,transparent),transparent 70%),#000;transition:background .5s}
+.hero-title{position:absolute;inset:34px 16px auto;text-align:center;z-index:20}
+.hero-title h1{margin:0;font-size:clamp(34px,7vw,60px);font-weight:700;letter-spacing:-.035em;line-height:1.05}
+.hero-title p{margin:10px 0 0;color:#a1a1a6;font-size:clamp(14px,2.5vw,19px)}
+#app .carousel-stage{position:absolute;inset:auto 0 22px;height:230px}
+#app .sticker{display:none}
+#app .hero-card{box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35);border-color:rgba(255,255,255,.22)}
+#app .tabs-bar{background:rgba(0,0,0,.72);border-color:rgba(255,255,255,.1)}
+#app #nav .tab-btn{background:transparent!important;color:#d2d2d7!important;border-color:transparent!important;box-shadow:none!important}
+#app #nav .tab-btn:hover{color:#fff!important;background:rgba(255,255,255,.1)!important}
+#app #nav .tab-btn.active{background:#f5f5f7!important;color:#1d1d1f!important}
+#app main{padding-top:36px;padding-bottom:64px}
+#app .panel-card{background:#fff;color:#1d1d1f;border:0;border-radius:28px;padding:clamp(20px,3.5vw,32px);box-shadow:0 30px 70px rgba(0,0,0,.5);color-scheme:light}
+#app .panel-card h2{font-size:clamp(24px,3.5vw,32px);font-weight:700;letter-spacing:-.025em}
+#app .row-card{background:#f5f5f7;color:#1d1d1f;border:0;border-radius:20px;padding:18px 20px;color-scheme:light}
+#app .row-card:hover{background:#fff}
+#app .panel-card .row-card:hover{background:#ececf0}
+#app .btn-pri{font-weight:600;padding:11px 22px;box-shadow:none}
+#app .btn-sec,#app .btn-open{background:#e8e8ed;border:0;box-shadow:none;color:#1d1d1f}
+#app .btn-sec:hover,#app .btn-open:hover{background:#dcdce1}
+#app footer{color:#86868b;border-color:rgba(255,255,255,.12);opacity:1}
+#toast{background:#fff;color:#1d1d1f}
+#app :focus-visible{outline:2px solid #2997ff;outline-offset:3px}
+.panel-anim{animation:pop .45s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style id="aurora">
+@media screen{
+body::before,body::after{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none}
+body::before{background:
+ radial-gradient(ellipse 34% 26% at 25% 30%,rgba(41,151,255,.55),transparent 70%),
+ radial-gradient(ellipse 30% 30% at 76% 28%,rgba(191,90,242,.48),transparent 70%),
+ radial-gradient(ellipse 38% 24% at 68% 74%,rgba(255,55,95,.32),transparent 70%),
+ radial-gradient(ellipse 34% 28% at 26% 76%,rgba(48,209,188,.34),transparent 70%);
+ animation:aurora 18s ease-in-out infinite alternate}
+body::after{inset:0;background:
+ radial-gradient(1px 1px at 20px 30px,rgba(255,255,255,.7),transparent 100%),
+ radial-gradient(1px 1px at 130px 90px,rgba(255,255,255,.45),transparent 100%),
+ radial-gradient(1.5px 1.5px at 80px 160px,rgba(255,255,255,.35),transparent 100%);
+ background-size:190px 210px,240px 180px,310px 270px}
+#app .hero{background:radial-gradient(ellipse 55% 40% at 50% 92%,color-mix(in srgb,var(--theme) 55%,transparent),transparent 72%)}
+.hero-title h1{background:linear-gradient(100deg,#fff 20%,#9fd0ff 42%,#d9b3ff 60%,#fff 80%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px;animation:shine 8s ease-in-out infinite alternate}
+#app .top-head,#app .tabs-bar{background:rgba(0,0,0,.55)}
+#app .panel-card{box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 60px color-mix(in srgb,var(--theme) 22%,transparent)}
+@keyframes aurora{from{transform:translate3d(-6%,-3%,0) rotate(-6deg) scale(1)}to{transform:translate3d(6%,4%,0) rotate(8deg) scale(1.12)}}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+}
+@media (prefers-reduced-motion:reduce){body::before,.hero-title h1{animation:none!important}}
+</style>
 </head>
 <body>
 <div id="app" class="min-h-screen flex flex-col">
@@ -342,6 +400,7 @@
       <div class="sticker float-b top-6 right-4 md:right-10">📝 RPH</div>
       <div class="sticker float-a bottom-8 right-6 md:right-16 hidden sm:block">🏆 PBD</div>
 
+      <div class="hero-title"><h1>Cikgu Aziman</h1><p>Bahasa Melayu Tahun 3 dan Matematik Tahun 1</p></div>
       <div class="carousel-stage" id="carousel"></div>
 
       <div id="cutoutWrap" class="cutout-wrap">
