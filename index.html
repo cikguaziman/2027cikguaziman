@@ -374,6 +374,14 @@ body::after{inset:0;background:
 }
 @media (prefers-reduced-motion:reduce){body::before,.hero-title h1{animation:none!important}}
 </style>
+<meta name="theme-color" content="#0071e3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cikgu Aziman 2027">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 </head>
 <body>
 <div id="app" class="min-h-screen flex flex-col">
@@ -1205,6 +1213,12 @@ $('a_date').onchange=renderAtt;
 $('p_sub').onchange=$('p_date').onchange=$('p_sp').oninput=renderPBD;
 go(0);updateCfgStatus();render();renderRPHDocs();
 loadMasterRPH();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
