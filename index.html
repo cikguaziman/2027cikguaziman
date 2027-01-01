@@ -161,15 +161,25 @@
   @media (min-width:768px){
     .tabs-scroll{justify-content:center}
   }
+  .tabs{
+    display:flex !important;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+    min-height:38px;
+  }
   .tab-btn{
+    display:inline-flex !important;
+    align-items:center;
+    justify-content:center;
     padding:7px 16px;
     border-radius:999px;
     font-size:13px;
     font-weight:600;
     white-space:nowrap;
     color:#424245;
-    background:rgba(0,0,0,0.045);
-    border:0;
+    background:rgba(0,0,0,0.06);
+    border:1px solid rgba(0,0,0,0.06);
     cursor:pointer;
     transition:all .26s var(--ease);
   }
@@ -463,7 +473,7 @@
     </section>
 
     <section id="v4" class="space-y-4 hidden">
-      <div class="tabs flex gap-2 overflow-x-auto"></div>
+      <div class="panel-card !py-3"><div class="text-[11px] font-bold uppercase tracking-wider opacity-70 mb-2">Pilih Kelas</div><div class="tabs"></div></div>
       <div class="grid lg:grid-cols-5 gap-4 items-start">
         <div class="panel-card space-y-3 lg:col-span-2 lg:sticky lg:top-32">
           <label>Format WhatsApp (Siap Salin)</label>
@@ -491,7 +501,7 @@
 
     <section id="v5" class="panel-card space-y-4 hidden">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="tabs flex gap-2 overflow-x-auto"></div>
+        <div class="flex items-center gap-2 flex-wrap"><span class="text-[11px] font-bold uppercase tracking-wider opacity-70">Kelas:</span><div class="tabs"></div></div>
         <span id="p_badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-black/5 text-[#1d1d1f]"></span>
       </div>
 
@@ -636,11 +646,15 @@ $('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new Fi
 const CL=['1 Inspirasi','1 Kreatif','3 Proaktif'];
 const P3=['MUHAMMAD AMSYAR HAIKAL BIN MOHD HAFIZ','MUHAMMAD HAFIY BIN ROSLAN','NUR NADHIRA SYAMIMI BINTI SAIFUL ISLAM','MUHAMMAD AMMAR UWAIS BIN MOHAMMAD HASNIZAM','AMMAR FAIZ BIN MOHD SAIFUL FAIZAL','IZZLEA HANANI BINTI MOHAMAD HAFIS','MUHAMAD DAZRIN ARIFFIN BIN ABDUL JALIL','NUR ALYSA BINTI EDDY HELMYSYAM','MUHAMMAD ARIF SUFYAN BIN AZIZI','NUR EISHAL INSYIRAH BINTI IBRAHIM','MUHAMMAD RAEFAL RAEEF BIN RAEZIL RAMZI','MYAQAISARA EHWAN BINTI EHWANUDIN','MOHAMAD NAZRAN AZAD BIN MOHD NAZIR','MUHAMMAD AARIQ BIN MUHAMMAD FIKRI','AHMAD KHALIF ADHAM BIN AZRUL HAMIMEE','SHIVANESH A/L ESWARAN','WAN MUHAMMAD AFI SAIFULLAH BIN ABDULLAH','ADIB NAUFAL BIN MOHD ADDLI','ALI AIDAAN BIN MUHAMMAD RAFIQ','NUR AYRA SOFIA BINTI AL-IKHWAN','RAJA AQIL AL LATIF BIN RAJA SUKRI','NIK NUR RANIA ZARA BINTI MOHAMAD HASRUL FAHMI','MENISHA A/P ARUNAAGIRI','MUHAMMAD NAWFAL BIN MOHD SAIFFUL','FARAH NORASYIKIN BINTI MOHD SAIHAN','QASEH NUR DARLISHA BINTI MUSTAFA','MUHAMMAD FAHMI BIN NOR AZMI','MUHAMMAD HUD MALIQ BIN MUHAMMAD RIDZUAN'];
 let names=get('names',{'1 Inspirasi':[],'1 Kreatif':[],'3 Proaktif':P3});
+if(!names || typeof names!=='object') names={'1 Inspirasi':[],'1 Kreatif':[],'3 Proaktif':P3};
 if(!Array.isArray(names['3 Proaktif'])||!names['3 Proaktif'].length){names['3 Proaktif']=P3;set('names',names)}
 let att=get('att',{}),pbd=get('pbd',{}),cls=CL[2];
 const REASONS=['Sakit/MC','Urusan Keluarga','Kokurikulum/Sukan','Ponteng','Bencana/Cuaca','Kuarantin','Urusan Rasmi','Lain-lain'];
 
-function tabs(){document.querySelectorAll('.tabs').forEach(e=>e.innerHTML=CL.map((c,i)=>`<button type="button" class="tab-btn ${c===cls?'active':''}" onclick="selectClass(${i})">${c}</button>`).join(''))}
+function tabs(){
+  const html=CL.map((c,i)=>`<button type="button" class="tab-btn ${c===cls?'active':''}" onclick="selectClass(${i})">${esc(c)}</button>`).join('');
+  document.querySelectorAll('.tabs').forEach(e=>{e.innerHTML=html;});
+}
 function selectClass(i){
   cls=CL[i];
   $('p_sub').value = cls[0]==='1' ? 'Matematik' : 'BM';
